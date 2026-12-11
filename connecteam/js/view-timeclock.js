@@ -78,7 +78,8 @@
         var pend = CT.pendingCount(c.id);
         var period = C.period(c.id, CT.today());
         return h`<div class="ct-card ct-clockcard ${active ? "" : "is-inactive"}" data-testid="clock-card"><div class="ct-clockcard-h"><span class="ct-nav-ic" style="background:#2D6CF6">${CT.i("clock", 16)}</span><div><h3>${c.name}</h3><p>Assigned to ${CT.group(c.groupId) ? CT.group(c.groupId).name : "no group"} \u00b7 ${CT.usersOfClock(c.id).length} users</p></div>${W.iconBtn("dotsV", "ckMenu", "Actions for " + c.name, 'data-clock="' + c.id + '"')}</div>
-          <dl class="ct-clockstats"><div><dt>Clocked in now</dt><dd>${running}</dd></div><div><dt>Pending requests</dt><dd>${pend}</dd></div><div><dt>Current pay period</dt><dd>${period.label}</dd></div></dl>
+          <dl class="ct-clockstats"><div><dt>Clocked in now</dt><dd>${running}</dd></div><div><dt>Pending requests</dt><dd>${pend}</dd></div></dl>
+          <div class="ct-clockperiod"><span>Current pay period</span><strong>${period.label}</strong></div>
           ${active ? "" : h`<p class="ct-warn-s">${CT.i("lock", 13)} Inactive: your plan includes ${cap} time clock${cap > 1 ? "s" : ""}.</p>`}
           <div class="ct-card-f">${canView && active ? h`<a class="ts-btn ts-btn-primary" href="#/timeclock/${c.id}/today">Access clock</a>` : h`<button type="button" class="ts-btn ts-btn-primary" data-a="${active ? "noAccessClock" : "upgrade"}" data-feature="trackOptions" data-clock="${c.id}">Access clock</button>`}</div></div>`;
       })}</div>` : CT.empty("clock", "Activate your first Time Clock", "A time clock tracks hours for a group of users, with its own payroll cycle, policies and approvals.", W.btn("Add a new Time Clock", "ckNew", { primary: true, icon: "plus" }))}
