@@ -289,10 +289,15 @@
       }) : U.empty("list", "No entries", "There is no time in this period.");
     }
     var hist = (req.history || []).slice().reverse();
+    // An array keeps each stat tile as markup; "+" concatenation would turn them into escaped text.
+    var statList = (exp
+      ? [U.stat("Amount", F.amount(t.amount)), U.stat("Items", String(t.count))]
+      : [U.stat("Tracked", F.dur(t.sec)), U.stat("Billable", F.dur(t.billSec))].concat(seeRates ? [U.stat("Amount", E.money(t.amount, "0.00 " + CK.S().ws.currency))] : [])
+    ).concat([U.stat("Submitted", D.fmt(D.date(req.submittedAt), "MMM D") + ", " + F.time(req.submittedAt), "by " + CK.userName(req.submittedBy))]);
     return h`<div class="ck-pagehead"><div><a class="ck-link" href="#/approvals">${CK.icon("chevL", 12)} Approvals</a><h1 class="ck-h1">${CK.userName(req.userId)} <span class="ck-muted ck-small">${periodText(req)}</span> ${U.badge(STATE_LABEL[req.state], STATE_TONE[req.state])}</h1></div>
       <div class="ck-pagehead-r">${req.state === "PENDING" && canDecide ? h`<button class="ck-btn" data-act="ap-d-reject" data-id="${id}">REJECT</button><button class="ck-btn ck-btn-primary" data-act="ap-d-approve" data-id="${id}">APPROVE</button>` : ""}${A.canWithdrawApproval(me, req) ? h`<button class="ck-btn" data-act="ap-d-withdraw" data-id="${id}">WITHDRAW APPROVAL</button>` : ""}${req.state === "PENDING" && (req.userId === me.id || req.submittedBy === me.id) ? h`<button class="ck-btn" data-act="ap-d-withdraw-sub" data-id="${id}">WITHDRAW</button>` : ""}</div></div>
       ${req.note ? h`<div class="ck-banner ck-banner-${req.state === "REJECTED" ? "err" : "info"}">${CK.icon("info", 16)}<span><strong>Note:</strong> ${req.note}</span></div>` : ""}
-      <div class="ck-stats">${exp ? U.stat("Amount", F.amount(t.amount)) + U.stat("Items", String(t.count)) : U.stat("Tracked", F.dur(t.sec)) + U.stat("Billable", F.dur(t.billSec)) + (seeRates ? U.stat("Amount", E.money(t.amount, "0.00 " + CK.S().ws.currency)) : "")}${U.stat("Submitted", D.fmt(D.date(req.submittedAt), "MMM D") + ", " + F.time(req.submittedAt), "by " + CK.userName(req.submittedBy))}</div>
+      <div class="ck-stats">${statList}</div>
       <div class="ck-card">${body}</div>
       <div class="ck-card ck-pad"><h2 class="ck-h3">History</h2><ul class="ck-hist">${hist.map(function (x) { return h`<li><strong>${x.action}</strong> by ${CK.userName(x.by)} <span class="ck-muted">${D.fmt(D.date(x.at), "MMM D")}, ${F.time(x.at)}</span>${x.note ? h`: ${x.note}` : ""}</li>`; })}</ul></div>`;
   }

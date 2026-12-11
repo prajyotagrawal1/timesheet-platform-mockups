@@ -564,3 +564,28 @@ body.ck-dark .ck-blk-t { color: #e3e9ee; }
 .ck-tstpl-row:last-child { border-bottom: 0; }
 .ck-tstpl-name { font-size: 13.5px; font-weight: 500; }
 .ck-tstpl-empty { padding: 14px 16px; font-size: 13px; }
+
+/* ---------- approvals + centred page blocks ---------- */
+/* Direct children of the main pane share one centred column. Cards and filter bars carry their own
+   24px side margins, which used to override the auto margins and pin them to the left on wide screens. */
+.ck-main > .ck-card,
+.ck-main > .ck-filters,
+.ck-main > .ck-banner,
+.ck-main > .ck-stats,
+.ck-main > .ck-tabs,
+.ck-main > .ck-subtabs { width: calc(100% - 48px); max-width: 1432px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+.ck-main > .ck-stats, .ck-main > .ck-tabs { padding-left: 0; padding-right: 0; }
+.ck-main > .ck-card { margin-top: 0; }
+.ck-subtabs { display: flex; gap: 8px; margin-top: 0; margin-bottom: 14px; }
+.ck-subtab { border: 1px solid #cfd8dc; background: #fff; border-radius: 16px; padding: 5px 16px; font: 500 13px var(--ts-font); color: #455a64; cursor: pointer; }
+.ck-subtab:hover { border-color: var(--ck-blue); color: var(--ck-blue-d); }
+.ck-subtab.is-on { background: var(--ck-blue); border-color: var(--ck-blue); color: #fff; }
+.ck-card > .ck-filters { margin: 0; border: 0; border-bottom: 1px solid var(--ts-line); }
+.ck-chkcol { width: 40px; text-align: center; }
+.ck-projname { color: var(--ck-blue-d); text-decoration: none; font-weight: 500; }
+.ck-projname:hover { text-decoration: underline; }
+.ck-hist { margin: 0; padding-left: 18px; color: #455a64; line-height: 1.7; font-size: 13px; }
+.ck-pad-sm { padding: 10px 14px; }
+.ck-card > .ck-day { margin: 0; border-left: 0; border-right: 0; border-radius: 0; }
+.ck-card > .ck-day + .ck-day { border-top: 0; }
+.ck-stats .ck-stat { flex: 1 1 160px; }
