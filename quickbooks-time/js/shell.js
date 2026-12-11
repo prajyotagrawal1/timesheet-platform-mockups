@@ -226,7 +226,7 @@
   });
   QB.helpList = function (q) {
     var l = QB.HELP_TOPICS.filter(function (t) { return !q || (t[0] + " " + t[1]).toLowerCase().indexOf(q.toLowerCase()) !== -1; });
-    return l.length ? l.map(function (t) { return h`<details class="qb-help-item"><summary>${t[0]}</summary><p>${t[1]}</p></details>`; }).join("") : '<p class="qb-sub">No help articles match your search.</p>';
+    return TS.raw(l.length ? l.map(function (t) { return h`<details class="qb-help-item"><summary>${t[0]}</summary><p>${t[1]}</p></details>`; }).join("") : '<p class="qb-sub">No help articles match your search.</p>');
   };
   QB.inph("helpq", function (el) { var box = document.getElementById("qb-help-list"); if (box) box.innerHTML = QB.helpList(el.value); });
   QB.act("profileMenu", function (el) {
