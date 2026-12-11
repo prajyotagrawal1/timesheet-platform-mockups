@@ -61,7 +61,7 @@
           var wkend = D.isWeekend(d);
           return h`<td class="ck-tscell ${wkend ? "is-wkend" : ""} ${d === CK.today() ? "is-today" : ""} ${ed.ok ? "" : "is-locked"}"><input class="ck-input" data-chg="ts-cell" data-row="${key}" data-date="${d}" data-old="${m}" value="${cellText(m)}" placeholder="00:00" aria-label="${p ? p.name : "No project"} ${F.dayShort(d)}" ${ed.ok ? "" : "disabled"} ${ed.ok ? "" : h`title="${ed.reason}"`}>${ed.ok ? h`<button class="ck-cellmenu" data-act="ts-cellmenu" data-row="${key}" data-date="${d}" aria-label="Cell options" title="Cell options">${CK.icon("dots", 14)}</button>` : ""}</td>`;
         });
-        return h`<tr><td class="ck-tsrow"><div class="ck-tsrow-in"><div class="ck-tsrow-t">${p ? h`<span class="ck-dot" style="background:${p.color}"></span><span class="ck-tsproj" style="color:${p.color}">${p.name}</span>` : h`<span class="ck-muted">No project</span>`}${t ? h`<span class="ck-task">: ${t.name}</span>` : ""}${apState === "APPROVED" ? h` <span class="ck-ap ck-ap-ok" title="Approved">${CK.icon("check", 14)}</span>` : apState === "PENDING" ? h` <span class="ck-ap ck-ap-pend" title="Pending approval">${CK.icon("check", 14)}</span>` : ""}</div>${cl ? h`<div class="ck-tsclient">${cl.name}</div>` : ""}</div><button class="ck-iconbtn ck-tsdel" data-act="ts-delrow" data-row="${key}" aria-label="Delete row" title="Delete row" ${editable.every(function (e) { return e.ok; }) ? "" : "disabled"}>${CK.icon("trash", 15)}</button></td>${cells}<td class="ck-tstotal">${cellText(tot) || "0:00"}</td></tr>`;
+        return h`<tr><td class="ck-tsrow"><div class="ck-tsrow-in"><div class="ck-tsrow-t">${p ? h`<span class="ck-dot" style="background:${p.color}"></span><span class="ck-tsproj" style="color:${p.color}">${p.name}</span>` : h`<span class="ck-muted">No project</span>`}${t ? h`<span class="ck-task">: ${t.name}</span>` : ""}${apState === "APPROVED" ? h` <span class="ck-ap ck-ap-ok" title="Approved">${CK.icon("check", 14)}</span>` : apState === "PENDING" ? h` <span class="ck-ap ck-ap-pend" title="Pending approval">${CK.icon("check", 14)}</span>` : ""}</div>${cl ? h`<div class="ck-tsclient">${cl.name}</div>` : ""}</div><button class="ck-iconbtn ck-tsdel" data-act="ts-delrow" data-row="${key}" aria-label="Delete row" title="Delete row" ${editable.every(function (e) { return e.ok; }) ? "" : "disabled"}>${CK.icon("close", 15)}</button></td>${cells}<td class="ck-tstotal">${cellText(tot) || "0:00"}</td></tr>`;
       });
       var offRow = off.some(function (m) { return m > 0; }) ? h`<tr class="ck-tsoff"><td class="ck-tsrow"><div class="ck-tsrow-t"><span class="ck-ptoicon">${CK.icon("timeoff", 16)}</span> <strong>Time off</strong></div></td>${off.map(function (m, i) { return h`<td class="ck-tscell ${D.isWeekend(c.days[i]) ? "is-wkend" : ""}"><div class="ck-offcell">${m ? cellText(m) : ""}</div></td>`; })}<td class="ck-tstotal">${cellText(TS.sum(off, function (x) { return x; }))}</td></tr>` : "";
       var holRow = c.days.some(function (d) { return C.holidayOn(c.uid, d); }) ? h`<tr class="ck-tshol"><td class="ck-tsrow ck-muted">Holidays</td>${c.days.map(function (d) { var hd = C.holidayOn(c.uid, d); return h`<td class="ck-tscell ${D.isWeekend(d) ? "is-wkend" : ""}">${hd ? h`<div class="ck-holcell" title="${hd.name}">${hd.name}</div>` : ""}</td>`; })}<td></td></tr>` : "";
@@ -73,17 +73,23 @@
       var canSubmitFor = c.uid === c.me.id || CK.plan.has("bulkSubmit");
       var submitLabel = req && req.state === "PENDING" ? "SUBMIT CHANGES" : "SUBMIT FOR APPROVAL";
       var templates = s.tsTemplates.filter(function (t) { return t.userId === c.uid; });
-      void templates;
+      var tplSection = h`<div class="ck-tstpl">
+        <div class="ck-tstpl-head">Templates</div>
+        ${templates.length ? templates.map(function (t) {
+          return h`<div class="ck-tstpl-row"><span class="ck-tstpl-name">${t.name}</span><div class="ck-grow"></div><button class="ck-link" data-act="ts-apply-tpl" data-id="${t.id}">Apply</button><button class="ck-iconbtn" data-act="ts-info-tpl" data-id="${t.id}" aria-label="Template info" title="Template info">${CK.icon("info", 15)}</button><button class="ck-iconbtn" data-act="ts-edit-tpl" data-id="${t.id}" aria-label="Rename template" title="Rename">${CK.icon("edit", 15)}</button><button class="ck-iconbtn" data-act="ts-del-tpl" data-id="${t.id}" aria-label="Delete template" title="Delete">${CK.icon("close", 15)}</button></div>`;
+        }) : h`<div class="ck-tstpl-empty ck-muted">No templates yet. Save this week as a template to reuse it later.</div>`}
+      </div>`;
       return h`<div class="ck-ts">
         <div class="ck-pagehead"><h1 class="ck-h1">Timesheet${c.uid !== c.me.id ? h` <span class="ck-muted">- ${c.user.name}</span>` : ""}</h1><div class="ck-pagehead-r">
           ${canSeeOthers ? h`<button class="ck-btn" data-act="ts-teammates" aria-haspopup="menu">${CK.icon("team", 16)} ${c.uid === c.me.id ? "Teammates" : c.user.name} ${CK.icon("chevD", 12)}</button>` : ""}
           ${set.timesheet.hideTrackerView ? "" : h`<a class="ck-btn ck-btn-icon" href="#/tracker" aria-label="Switch to the time tracker list view" title="Time tracker list view">${CK.icon("list", 18)}</a>`}
           <div class="ck-range"><button class="ck-btn ck-btn-ghost ck-btn-icon" data-act="ts-prev" aria-label="Previous week">${CK.icon("chevL", 14)}</button><button class="ck-btn ck-rangebtn" data-act="ts-pick" aria-haspopup="dialog">${CK.icon("calendar", 15)} ${isToday ? "This week" : F.weekRange(c.wk)} ${CK.icon("chevD", 12)}</button><button class="ck-btn ck-btn-ghost ck-btn-icon" data-act="ts-next" aria-label="Next week">${CK.icon("chevR", 14)}</button></div></div></div>
         <div class="ck-page">${banner}</div>
-        <div class="ck-card ck-flush ck-tscard" style="margin:0 24px"><div class="ck-tswrap"><table class="ck-tstable"><thead><tr><th class="ck-tshead-l">${isToday ? "This week" : F.weekRange(c.wk)}</th>${c.days.map(function (d, i) { var hd = C.holidayOn(c.uid, d); return h`<th class="ck-tsday ${D.isWeekend(d) ? "is-wkend" : ""} ${d === CK.today() ? "is-today" : ""}"><div>${F.dow[i === undefined ? 0 : (D.dow(d) + 6) % 7]} <span class="ck-muted">${D.fmt(d, "D")}</span></div><div class="ck-tsday-t">${cellText(dayTotals[i] + 0) || "0:00"}${hd ? h` <span title="${hd.name}">${CK.icon("flag", 11)}</span>` : ""}</div></th>`; })}<th class="ck-tstotalh">Total</th></tr></thead>
+        <div class="ck-card ck-flush ck-tscard" style="margin:0 24px"><div class="ck-tswrap"><table class="ck-tstable"><thead><tr><th class="ck-tshead-l">Projects</th>${c.days.map(function (d, i) { var hd = C.holidayOn(c.uid, d); return h`<th class="ck-tsday ${D.isWeekend(d) ? "is-wkend" : ""} ${d === CK.today() ? "is-today" : ""}"><div>${F.dow[(D.dow(d) + 6) % 7]}, <span class="ck-muted">${D.fmt(d, "MMM D")}</span></div><div class="ck-tsday-t">${cellText(dayTotals[i] + 0) || "0:00"}${hd ? h` <span title="${hd.name}">${CK.icon("flag", 11)}</span>` : ""}</div></th>`; })}<th class="ck-tstotalh">Total</th></tr></thead>
         <tbody>${rowsHtml}${offRow}${holRow}${!rows.length ? h`<tr><td colspan="9" class="ck-tsempty">${U.empty("list", "No rows yet", "Add a row for each project and task you worked on this week, then type your hours into the day cells.")}</td></tr>` : ""}</tbody>
         <tfoot><tr><td class="ck-tsrow"><button class="ck-link" data-act="ts-addrow">+ Add new row</button></td>${dayTotals.map(function (m, i) { return h`<td class="ck-tscell ck-tsfoot ${D.isWeekend(c.days[i]) ? "is-wkend" : ""}">${cellText(m) || "0:00"}</td>`; })}<td class="ck-tstotal ck-tsfoot">${cellText(weekTotal) || "0:00"}</td></tr></tfoot></table></div></div>
-        <div class="ck-tsactions"><button class="ck-btn" data-act="ts-addrow">${CK.icon("plus", 14)} ADD NEW ROW</button><button class="ck-btn" data-act="ts-copy" aria-haspopup="menu">COPY LAST WEEK ${CK.icon("chevD", 12)}</button><button class="ck-btn" data-act="ts-templates" aria-haspopup="menu">TEMPLATES ${CK.icon("chevD", 12)}</button><div class="ck-grow"></div>${A.approvalEnabled() && canSubmitFor && apState !== "APPROVED" ? h`<button class="ck-btn ck-btn-primary" data-act="ts-submit" ${weekTotal ? "" : "disabled"}>${submitLabel}</button>` : ""}${apState === "PENDING" && c.uid === c.me.id ? h`<button class="ck-btn" data-act="wk-withdraw" data-id="${req.id}">WITHDRAW</button>` : ""}</div></div>`;
+        <div class="ck-tsactions"><button class="ck-btn" data-act="ts-addrow">${CK.icon("plus", 14)} Add new row</button><button class="ck-btn" data-act="ts-copy" aria-haspopup="menu">Copy last week ${CK.icon("chevD", 12)}</button><button class="ck-btn" data-act="ts-save-tpl">Save as template</button><div class="ck-grow"></div>${A.approvalEnabled() && canSubmitFor && apState !== "APPROVED" ? h`<button class="ck-btn ck-btn-primary" data-act="ts-submit" ${weekTotal ? "" : "disabled"}>${submitLabel}</button>` : ""}${apState === "PENDING" && c.uid === c.me.id ? h`<button class="ck-btn" data-act="wk-withdraw" data-id="${req.id}">WITHDRAW</button>` : ""}</div>
+        <div class="ck-page" style="margin-top:18px">${tplSection}</div></div>`;
     },
   };
 
@@ -160,8 +166,44 @@
     if (tpls.length) items.push({ divider: true }, { header: "Apply template" });
     tpls.forEach(function (t) { items.push({ label: t.name, onClick: function () { applyTemplate(c, t); } }); });
     if (tpls.length) items.push({ divider: true }, { header: "Delete template" });
-    tpls.forEach(function (t) { items.push({ label: "Delete " + t.name, danger: true, onClick: function () { CK.commit(function (s) { s.tsTemplates = s.tsTemplates.filter(function (x) { return x.id !== t.id; }); }); U.toast("Template deleted"); } }); });
+    tpls.forEach(function (t) { items.push({ label: "Delete " + t.name, danger: true, onClick: function () { CK.commit(function (s) { s.tsTemplates = s.tsTemplates.filter(function (x) { return x.id !== t.id; }); }); U.toast("Template deleted"); CK.refresh(); } }); });
     TS.ui.menu(el, items);
+  };
+  CK.act["ts-save-tpl"] = function () { saveTemplate(ctx()); };
+  CK.act["ts-apply-tpl"] = function (el) {
+    var c = ctx();
+    var t = CK.S().tsTemplates.find(function (x) { return x.id === el.getAttribute("data-id"); });
+    if (t) applyTemplate(c, t);
+  };
+  CK.act["ts-info-tpl"] = function (el) {
+    var t = CK.S().tsTemplates.find(function (x) { return x.id === el.getAttribute("data-id"); });
+    if (!t) return;
+    var cells = (t.cells || []).length;
+    U.modal({ title: t.name, size: "sm", body: h`<p class="ck-muted">This template fills ${cells} ${cells === 1 ? "cell" : "cells"} across the week when applied.</p>`, actions: [{ label: "CLOSE", primary: true }] });
+  };
+  CK.act["ts-edit-tpl"] = function (el) {
+    var t = CK.S().tsTemplates.find(function (x) { return x.id === el.getAttribute("data-id"); });
+    if (!t) return;
+    U.modal({
+      title: "Rename template", size: "sm",
+      body: h`<div class="ck-form"><div class="ck-field"><label class="ck-label" for="tp-rn">Template name</label><input id="tp-rn" class="ck-input" name="name" maxlength="60" value="${t.name}" autofocus></div></div>`,
+      actions: [{ label: "CANCEL" }, { label: "SAVE", primary: true, onClick: function (hd, v) {
+        var name = String(v.name || "").trim();
+        if (!name) { U.error("Enter a name."); return false; }
+        CK.commit(function () { t.name = name; });
+        U.toast("Template renamed");
+        CK.refresh();
+      } }],
+    });
+  };
+  CK.act["ts-del-tpl"] = function (el) {
+    var id = el.getAttribute("data-id");
+    U.confirmDelete("Delete this timesheet template?", "Delete template").then(function (y) {
+      if (!y) return;
+      CK.commit(function (s) { s.tsTemplates = s.tsTemplates.filter(function (x) { return x.id !== id; }); });
+      U.toast("Template deleted");
+      CK.refresh();
+    });
   };
   function saveTemplate(c) {
     U.modal({

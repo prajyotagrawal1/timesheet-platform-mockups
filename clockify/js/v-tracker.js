@@ -180,10 +180,15 @@
     var tags = (cur.tags || []).length;
     var projBtn = proj
       ? h`<button class="ck-btn ck-btn-ghost ck-projbtn" data-act="tr-project" style="color:${proj.color}" aria-label="Project">${U.dot(proj.color)} <span>${proj.name}${task ? ": " + task.name : ""}</span></button>`
-      : h`<button class="ck-btn ck-btn-ghost ck-projbtn ${d.flag ? "is-missing" : ""}" data-act="tr-project" aria-label="Project">${CK.icon("plus", 14)} Project${req.project ? h`<span class="ck-req">*</span>` : ""}</button>`;
+      : h`<button class="ck-btn ck-btn-ghost ck-projbtn ck-projbtn-empty ${d.flag ? "is-missing" : ""}" data-act="tr-project" aria-label="Project">${CK.icon("plus", 14)} Project${req.project ? h`<span class="ck-req">*</span>` : ""}</button>`;
     var noteReq = req.description ? h`<span class="ck-req ck-noteasterisk" title="Description is required">*</span>` : "";
     var tagBtn = h`<button class="ck-btn ck-btn-ghost ck-btn-icon ${tags ? "on" : ""}" data-act="tr-tags" aria-label="Tags" title="Tags">${CK.icon("tag", 18)}${tags ? h`<span class="ck-count">${tags}</span>` : ""}</button>`;
     var billBtn = CK.plan.has("billable") ? h`<button class="ck-btn ck-btn-ghost ck-btn-icon ck-bill ${bill ? "on" : ""}" data-act="tr-bill" aria-pressed="${bill}" aria-label="Billable" title="${bill ? "Billable" : "Non-billable"}" ${CK.perm.can("billableStatus", me) ? "" : "disabled"}>${CK.icon("dollar", 18)}</button>` : "";
+    var forceTimer = set.timeTracking.forceTimer && CK.plan.has("forceTimer");
+    var modeToggle = run ? "" : h`<div class="ck-modetog" role="group" aria-label="Entry mode">
+      <button class="ck-modetog-b ${mode === "timer" || mode === "break" ? "is-on" : ""}" data-act="tr-set-mode" data-mode="timer" aria-pressed="${mode !== "manual"}" title="Timer">${CK.icon("clock", 18)}</button>
+      <button class="ck-modetog-b ${mode === "manual" ? "is-on" : ""}" data-act="tr-set-mode" data-mode="manual" aria-pressed="${mode === "manual"}" title="Manual" ${forceTimer ? "disabled" : ""}>${CK.icon("list", 18)}</button>
+    </div>`;
     var menuBtn = h`<button class="ck-btn ck-btn-ghost ck-btn-icon ck-modemenu" data-act="tr-mode-menu" aria-label="Timer mode menu" aria-haspopup="menu">${CK.icon("dots", 18)}</button>`;
     if (mode === "manual") {
       var m = d.manual;
@@ -194,8 +199,9 @@
         ${projBtn}${tagBtn}${billBtn}
         <div class="ck-timer-times"><input class="ck-input ck-time" data-fk="tr-mstart" data-chg="tr-m" data-k="start" value="${m.start}" placeholder="${F.time("09:00")}" aria-label="Start time"><span class="ck-dash">-</span><input class="ck-input ck-time" data-fk="tr-mend" data-chg="tr-m" data-k="end" value="${m.end}" placeholder="${F.time("10:00")}" aria-label="End time"></div>
         <button class="ck-btn ck-btn-ghost ck-btn-icon" data-act="tr-mdate" aria-label="Date" title="${F.date(m.date || CK.today())}">${CK.icon("calendar", 18)}</button>
+        <span class="ck-mdate-label">${m.date && m.date !== CK.today() ? F.date(m.date) : "Today"}</span>
         <input class="ck-input ck-dur" data-fk="tr-mdur" data-chg="tr-m" data-k="dur" value="${m.dur}" placeholder="${F.dur(0)}" aria-label="Duration">
-        <button class="ck-btn ck-btn-primary ck-btn-lg ck-go" data-act="tr-add">ADD</button>${menuBtn}</div>`;
+        <button class="ck-btn ck-btn-primary ck-btn-lg ck-go" data-act="tr-add">ADD</button>${modeToggle}${menuBtn}</div>`;
     }
     var isBreak = mode === "break";
     var disp = run
@@ -206,7 +212,7 @@
       ${isBreak ? "" : projBtn}${isBreak ? "" : tagBtn}${isBreak ? "" : billBtn}
       ${disp}
       ${run ? h`<button class="ck-btn ck-btn-stop ck-btn-lg ck-go" data-act="tr-stop">STOP</button>` : isBreak ? h`<button class="ck-btn ck-btn-primary ck-btn-lg ck-go" data-act="tr-break">START BREAK</button>` : h`<button class="ck-btn ck-btn-primary ck-btn-lg ck-go" data-act="tr-start">START</button>`}
-      ${run && A.running(me.id) ? h`<button class="ck-btn ck-btn-ghost ck-btn-icon" data-act="tr-discard" aria-label="Discard timer" title="Discard timer">${CK.icon("trash", 18)}</button>` : menuBtn}</div>`;
+      ${run && A.running(me.id) ? h`<button class="ck-btn ck-btn-ghost ck-btn-icon" data-act="tr-discard" aria-label="Discard timer" title="Discard timer">${CK.icon("trash", 18)}</button>` : h`${modeToggle}${menuBtn}`}</div>`;
   }
 
   function favoritesBar(me, d, run) {
@@ -297,7 +303,7 @@
       <div class="ck-erow-main">
         ${isBreak ? h`<span class="ck-erow-icon" title="Break">${CK.icon("cup", 16)}</span>` : isOff ? h`<span class="ck-erow-icon ck-ptoicon" title="Time off">${CK.icon("timeoff", 16)}</span>` : ""}
         <input class="ck-rowdesc" data-chg="row-note" data-id="${e.id}" value="${e.note}" placeholder="${isBreak ? "Break" : "Add description"}" aria-label="Description" ${dis} ${isBreak || isOff ? "disabled" : ""} maxlength="3000">
-        ${isBreak ? "" : h`<button class="ck-rowproj" data-act="row-project" data-id="${e.id}" ${dis || isOff ? "disabled" : ""} style="color:${p ? p.color : "#99a9b3"}" title="Project">${p ? h`<span class="ck-dot" style="background:${p.color}"></span> ${p.name}${t ? h`<span class="ck-task">: ${t.name}</span>` : ""}${cl ? h`<span class="ck-client"> - ${cl.name}</span>` : ""}` : h`${CK.icon("plus", 13)} Project`}</button>`}
+        ${isBreak ? "" : h`<button class="ck-rowproj" data-act="row-project" data-id="${e.id}" ${dis || isOff ? "disabled" : ""} style="color:${p ? p.color : "#99a9b3"}" title="Project">${p ? h`<span class="ck-dot" style="background:${p.color}"></span> ${cl ? h`<span class="ck-client">${cl.name}: </span>` : ""}${p.name}${t && (me.prefs.showTasks !== false) ? h`<span class="ck-task">: ${t.name}</span>` : ""}` : h`${CK.icon("plus", 13)} Project`}</button>`}
         ${(function () { var miss = isBreak ? [] : C.missingRequired(e); return miss.length ? h`<button class="ck-link ck-fixlink" data-act="tr-fix" data-id="${e.id}" title="Missing: ${miss.join(", ")}">${CK.icon("warn", 13)} Fix</button>` : ""; })()}
       </div>
       <div class="ck-erow-tags">${tagNames}${isBreak || isOff ? "" : h`<button class="ck-iconbtn" data-act="row-tags" data-id="${e.id}" aria-label="Tags" title="Tags" ${dis}>${CK.icon("tag", 16)}</button>`}</div>
@@ -430,19 +436,28 @@
     draft().shown += 50;
     CK.refresh();
   };
+  function setTrackerMode(m) {
+    var d = draft();
+    d.mode = m;
+    CK.commit(function () { CK.me().prefs.trackerMode = m; });
+    CK.refresh();
+  }
+  CK.act["tr-set-mode"] = function (el) {
+    var set = CK.S().ws.settings.timeTracking;
+    var force = set.forceTimer && CK.plan.has("forceTimer");
+    var m = el.getAttribute("data-mode");
+    if (m === "manual" && force) return U.error("Force timer is on: manual entries are disabled.");
+    setTrackerMode(m);
+  };
   CK.act["tr-mode-menu"] = function (el) {
     var set = CK.S().ws.settings.timeTracking;
     var force = set.forceTimer && CK.plan.has("forceTimer");
     var d = draft();
     var breaks = set.breaks && CK.plan.has("breaks");
-    function setMode(m) {
-      d.mode = m;
-      CK.commit(function () { CK.me().prefs.trackerMode = m; });
-    }
     TS.ui.menu(el, [
-      { label: "Timer mode", checked: d.mode === "timer", onClick: function () { setMode("timer"); } },
-      { label: force ? "Manual mode (disabled by Force timer)" : "Manual mode", checked: d.mode === "manual", disabled: force, onClick: function () { setMode("manual"); } },
-      { label: breaks ? "Break mode" : "Break mode (turned off)", checked: d.mode === "break", disabled: !breaks, onClick: function () { setMode("break"); } },
+      { label: "Timer mode", checked: d.mode === "timer", onClick: function () { setTrackerMode("timer"); } },
+      { label: force ? "Manual mode (disabled by Force timer)" : "Manual mode", checked: d.mode === "manual", disabled: force, onClick: function () { setTrackerMode("manual"); } },
+      { label: breaks ? "Break mode" : "Break mode (turned off)", checked: d.mode === "break", disabled: !breaks, onClick: function () { setTrackerMode("break"); } },
     ], { align: "right" });
   };
   CK.act["tr-project"] = function (el) {

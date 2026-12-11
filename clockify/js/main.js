@@ -8,7 +8,7 @@
 
   CK.runtime.store = TS.store.create("clockify", function (today) {
     return CK.seed(today);
-  }, { version: 3 });
+  }, { version: 4 });
 
   /* ---------------- event delegation (document level so modals and popovers work too) ---------------- */
   function fire(map, attr, e, type) {

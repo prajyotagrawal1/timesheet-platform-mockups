@@ -12,8 +12,8 @@
   function defaultPrefs(over) {
     return Object.assign(
       {
-        theme: "light", dateFormat: "MM/DD/YYYY", timeFormat: "12", weekStart: null, language: "English", durationFormat: "full",
-        groupSimilar: true, compact: false, showTasks: false, trackerMode: "timer", gpsAgreed: false,
+        theme: "light", dateFormat: "MM/DD/YYYY", timeFormat: "12", weekStart: null, language: "English", durationFormat: "compact",
+        groupSimilar: true, compact: false, showTasks: true, trackerMode: "timer", gpsAgreed: false,
         emailNotif: { weeklyReport: true, dailyReminder: true, longTimer: true, approvals: true, timeoff: true, invoices: true, estimates: true, reports: true, newsletter: false },
         pumbleNotif: { approvals: true, timeoff: true, reminders: true, timer: false, invoices: false, estimates: true },
         ext: {
@@ -75,7 +75,7 @@
         ],
       },
       settings: {
-        general: { defaultBillable: true, defaultVisibility: "public", organizeBy: { client: "Client", project: "Project", task: "Task" }, weekStart: 1, durationFormat: "full", timeDataDisplay: "original", teamActivity: true, logoColor: "#03A9F4" },
+        general: { defaultBillable: true, defaultVisibility: "public", organizeBy: { client: "Client", project: "Project", task: "Task" }, weekStart: 1, durationFormat: "compact", timeDataDisplay: "original", teamActivity: true, logoColor: "#03A9F4" },
         timesheet: { enabled: true, hideTrackerView: false },
         timeTracking: { forceTimer: false, breaks: true, breakProjectId: "p7", favorites: true, split: true, pomodoro: true, autoTracker: true, editOwn: true },
         required: { project: false, task: false, tag: false, description: false },
@@ -436,7 +436,10 @@
       { id: "sc1", name: "Monday team summary", reportType: "summary", frequency: "weekly", day: 1, time: "08:00", recipients: ["maya.chen@northwindlabs.test", "chloe.dubois@northwindlabs.test"], format: "pdf", range: "Last week", enabled: true, createdBy: "u1", lastSent: wk(0) + "T08:00", nextRun: D.addDays(wk(1), 0) + "T08:00", sentCount: 5 },
     ];
     s.tsRows = {};
-    s.tsTemplates = [{ id: "tpl1", userId: "u3", name: "Typical sprint week", rows: [{ projectId: "p1", taskId: "t2" }, { projectId: "p7", taskId: "t18" }], cells: [0, 1, 2, 3, 4].map(function (d) { return { projectId: "p1", taskId: "t2", day: d, minutes: 420 }; }).concat([0, 1, 2, 3, 4].map(function (d) { return { projectId: "p7", taskId: "t18", day: d, minutes: 60 }; })) }];
+    s.tsTemplates = [
+      { id: "tpl1", userId: "u3", name: "Typical sprint week", rows: [{ projectId: "p1", taskId: "t2" }, { projectId: "p7", taskId: "t18" }], cells: [0, 1, 2, 3, 4].map(function (d) { return { projectId: "p1", taskId: "t2", day: d, minutes: 420 }; }).concat([0, 1, 2, 3, 4].map(function (d) { return { projectId: "p7", taskId: "t18", day: d, minutes: 60 }; })) },
+      { id: "tpl2", userId: "u1", name: "Usual week - with time", rows: [{ projectId: "p7", taskId: "t19" }, { projectId: "p7", taskId: "t18" }, { projectId: "p8", taskId: "t20" }], cells: [0, 1, 2, 3, 4].map(function (d) { return { projectId: "p7", taskId: "t18", day: d, minutes: 120 }; }).concat([0, 1, 2, 3].map(function (d) { return { projectId: "p7", taskId: "t19", day: d, minutes: 60 }; })).concat([{ projectId: "p8", taskId: "t20", day: 2, minutes: 480 }]) },
+    ];
     s.favorites = {
       u3: [{ id: "fav1", name: "Daily stand-up", note: "Daily stand-up", projectId: "p7", taskId: "t18", tags: [tagId.meeting], billable: false }, { id: "fav2", name: "Code review", note: "Code review", projectId: "p1", taskId: "t2", tags: [tagId.review], billable: true }],
       u4: [{ id: "fav3", name: "Site travel", note: "Travel to site", projectId: "p6", taskId: "", tags: [tagId.travel], billable: true }],

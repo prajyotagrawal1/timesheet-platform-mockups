@@ -1,0 +1,25 @@
+import { launch, fileUrl, watchErrors } from "/home/praj/Cursor/modhr/documents/other/timesheet-platform-mockups/verify/harness.mjs";
+import path from "node:path";
+const ROOT = "/home/praj/Cursor/modhr/documents/other/timesheet-platform-mockups/";
+const files = (process.argv[2] || "util,files,data,state,perms,calc,approval,timesheet,timeoff,expense,seed").split(",");
+const b = await launch();
+const page = await b.newPage();
+const errors = watchErrors(page);
+await page.goto(fileUrl("index.html", "?now=2026-12-11T09:00"));
+await page.addScriptTag({ path: ROOT + "shared/core.js" });
+for (const f of files) await page.addScriptTag({ path: ROOT + "timesheet-365/js/" + f + ".js" });
+const out = await page.evaluate(() => {
+  const T = window.T365;
+  const t0 = performance.now();
+  const S = T.seed(TS.clock.today());
+  const ms = Math.round(performance.now() - t0);
+  T.__seeding = S;
+  const st = {};
+  S.timesheets.filter((t) => t.weekStart >= "2026-11-30").forEach((t) => (st[t.userId + "|" + t.weekStart] = T.tsStatus(t)));
+  const res = { ms, bytes: JSON.stringify(S).length, ts: S.timesheets.length, notif: S.notifications.length, inv: S.invoices.map((i) => i.number + " " + i.status + " " + i.total + " " + i.currency), claims: S.expense.claims.map((c) => c.number + " " + c.status + " " + c.amountBase), st, flowRuns: S.flowRuns.length, audit: S.audit.length };
+  T.__seeding = null;
+  return res;
+});
+console.log(JSON.stringify(out, null, 1));
+console.log("ERRORS", errors);
+await b.close();

@@ -2,7 +2,11 @@
 
 # Timesheet platform mockups
 
-Unofficial, offline, clickable reconstructions of five timesheet products, built to review against the Timesheet page proposed in `documents/research/timesheet_research_competitive_report.md`. Open [index.html](./index.html) in a browser. Nothing here is wired to Tinker HR, and nothing needs a network.
+Unofficial, offline, clickable reconstructions of five timesheet products, built to review against the Timesheet page proposed in `documents/research/timesheet_research_competitive_report.md`. Open [index.html](./index.html) in a browser, or use the hosted hub:
+
+**https://prajyotagrawal1.github.io/timesheet-platform-mockups/**
+
+Nothing here is wired to Tinker HR, and the local copies need no network.
 
 | Product         | Entry point                                                | Coverage (Impl / Partial / N/A) | Coverage checklist                                                          | Research inventory                                                                                     |
 | --------------- | ---------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

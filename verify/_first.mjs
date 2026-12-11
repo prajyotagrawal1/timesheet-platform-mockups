@@ -1,0 +1,12 @@
+import { launch, fileUrl, watchErrors } from "./harness.mjs";
+import fs from "node:fs";
+fs.mkdirSync("/tmp/t365-shots", { recursive: true });
+const b = await launch();
+const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } });
+const page = await ctx.newPage();
+const errs = watchErrors(page);
+await page.goto(fileUrl("timesheet-365/index.html", "?now=2026-12-11T09:00&nowelcome"));
+await page.waitForTimeout(600);
+await page.screenshot({ path: "/tmp/t365-shots/first.png" });
+console.log(errs.join("\n") || "no errors");
+await b.close();
