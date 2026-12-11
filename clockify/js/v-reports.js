@@ -23,7 +23,7 @@
       u.rep = {
         range: rng, draft: TS.clone(f), applied: TS.clone(f), group: ["project", "user", ""], chartBy: "project", open: {}, closed: {},
         showAmount: true, showEstimate: false, showCost: false, rounding: TS.clone(CK.S().ws.settings.rounding), weeklyBy: "user", weeklyShow: "time", weeklyEmpty: false, hidden: [],
-        gen: false, genTimer: 0, sel: [], sharedViewer: null, auditMode: "", attOt: "daily", attGroup: "user", compact: false,
+        gen: false, genTimer: 0, sel: {}, sharedViewer: null, auditMode: "", audit: "", dpage: 1, dsize: 50, attOt: "daily", attGroup: "user", compact: false,
       };
       U.regRange("rep", rng, function () {
         var r = u.rep;
@@ -317,7 +317,7 @@
       <table class="ck-table ck-sumtable"><thead><tr><th>${keys.map(function (k) { return E.KEYS[k].label; }).join(" / ").toUpperCase() || "GROUP"}</th><th class="ck-num">DURATION</th>${amt ? h`<th class="ck-num">AMOUNT</th>` : ""}${cost ? h`<th class="ck-num">COST</th><th class="ck-num">PROFIT</th>` : ""}${est ? h`<th>PROGRESS</th>` : ""}</tr></thead><tbody>
       ${flat.length ? flat.map(function (x) {
         var n = x.n;
-        return h`<tr class="ck-sumrow depth-${x.depth}"><td style="padding-left:${14 + x.depth * 22}px">${x.leaf ? h`<span class="ck-sumleaf"></span>` : h`<button class="ck-iconbtn ck-tog" data-act="rep-tog" data-k="${x.key}" aria-expanded="${x.open}" aria-label="${x.open ? "Collapse" : "Expand"} ${n.label}">${CK.icon(x.open ? "chevD" : "chevR", 13)}</button>`}${n.color ? U.dot(n.color, 9) + " " : ""}<span class="${x.depth === 0 ? "ck-bold" : ""}">${n.label}</span></td><td class="ck-num">${F.dur(n.sec)}</td>${amt ? h`<td class="ck-num">${E.money(n.amounts, "0.00")}</td>` : ""}${cost ? h`<td class="ck-num">${E.money(n.costs, "0.00")}</td><td class="ck-num">${E.money(n.profits, "0.00")}</td>` : ""}${est ? h`<td>${estimateCell(n)}</td>` : ""}</tr>`;
+        return h`<tr class="ck-sumrow depth-${x.depth}"><td style="padding-left:${14 + x.depth * 22}px">${x.leaf ? h`<span class="ck-sumleaf"></span>` : h`<button class="ck-iconbtn ck-tog" data-act="rep-tog" data-k="${x.key}" aria-expanded="${x.open}" aria-label="${x.open ? "Collapse" : "Expand"} ${n.label}">${CK.icon(x.open ? "chevD" : "chevR", 13)}</button>`}${n.color ? h`${U.dot(n.color, 9)} ` : ""}<span class="${x.depth === 0 ? "ck-bold" : ""}">${n.label}</span></td><td class="ck-num">${F.dur(n.sec)}</td>${amt ? h`<td class="ck-num">${E.money(n.amounts, "0.00")}</td>` : ""}${cost ? h`<td class="ck-num">${E.money(n.costs, "0.00")}</td><td class="ck-num">${E.money(n.profits, "0.00")}</td>` : ""}${est ? h`<td>${estimateCell(n)}</td>` : ""}</tr>`;
       }) : h`<tr><td colspan="6">${U.empty("list", "No results", "Try adjusting the filters to get some results.")}</td></tr>`}</tbody>
       ${flat.length ? h`<tfoot><tr><td><strong>Total</strong></td><td class="ck-num"><strong>${F.dur(tot.sec)}</strong></td>${amt ? h`<td class="ck-num"><strong>${E.money(tot.amounts, "0.00")}</strong></td>` : ""}${cost ? h`<td class="ck-num"><strong>${E.money(tot.costs, "0.00")}</strong></td><td class="ck-num"><strong>${E.money(tot.profits, "0.00")}</strong></td>` : ""}${est ? h`<td></td>` : ""}</tr></tfoot>` : ""}</table></div>`;
   };
@@ -383,7 +383,7 @@
         var k = "w:" + n.id;
         var open = !!r.open[k];
         return h`<tr class="ck-sumrow depth-0"><td><button class="ck-iconbtn ck-tog" data-act="rep-wtog" data-k="${k}" aria-expanded="${open}" aria-label="${open ? "Collapse" : "Expand"} ${n.label}">${CK.icon(open ? "chevD" : "chevR", 13)}</button><span class="ck-bold">${n.label}</span></td>${cols.map(function (c) { return h`<td class="ck-num">${cell(n.rows, c)}</td>`; })}<td class="ck-num ck-bold">${total(n)}</td></tr>
-          ${open ? (n.children || []).map(function (c) { return h`<tr class="ck-sumrow depth-1"><td style="padding-left:42px">${c.color ? U.dot(c.color, 9) + " " : ""}${c.label}</td>${cols.map(function (cc) { return h`<td class="ck-num">${cell(c.rows, cc)}</td>`; })}<td class="ck-num">${total(c)}</td></tr>`; }) : ""}`;
+          ${open ? (n.children || []).map(function (c) { return h`<tr class="ck-sumrow depth-1"><td style="padding-left:42px">${c.color ? h`${U.dot(c.color, 9)} ` : ""}${c.label}</td>${cols.map(function (cc) { return h`<td class="ck-num">${cell(c.rows, cc)}</td>`; })}<td class="ck-num">${total(c)}</td></tr>`; }) : ""}`;
       }) : h`<tr><td colspan="${cols.length + 2}">${U.empty("list", "No results", "Try adjusting the filters to get some results.")}</td></tr>`}</tbody>
       ${tree.length ? h`<tfoot><tr><td><strong>Total</strong></td>${cols.map(function (c) { return h`<td class="ck-num"><strong>${cell(rows, c)}</strong></td>`; })}<td class="ck-num"><strong>${total(tot)}</strong></td></tr></tfoot>` : ""}</table></div></div>`;
   };

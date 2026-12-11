@@ -363,6 +363,10 @@
       html = '<div class="t-denied"><h1>Something went wrong</h1><p>' + TS.esc(e && e.message) + "</p></div>";
     }
     app.innerHTML = html && html.s != null ? html.s : html;
+    /* Dialogs, pickers and menus live outside #app, so the theme tokens are also set on <html>. */
+    const de = document.documentElement;
+    de.className = de.className.replace(/\bt-(vars|th-\S+)/g, "").trim() + " t-vars " + T.themeCls();
+    de.style.cssText = T.themeVars();
     T.rt.lastPath = r.path;
     if (sc) restoreScroll(sc);
     else {

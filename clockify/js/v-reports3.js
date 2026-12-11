@@ -217,7 +217,7 @@
       return h`<td class="ck-num">${F.dur(n.sched)}</td>${amt ? h`<td class="ck-num">${cur2(n.amtS, cur)}</td><td class="ck-num">${cur2(n.costS, cur)}</td><td class="ck-num">${cur2(n.amtS - n.costS, cur)}</td>` : ""}<td class="ck-num">${F.dur(n.trk)}</td>${amt ? h`<td class="ck-num">${cur2(n.amtT, cur)}</td><td class="ck-num">${cur2(n.costT, cur)}</td>` : ""}<td class="ck-num ${n.trk - n.sched < 0 ? "ck-neg" : "ck-pos"}">${devStr(n.trk - n.sched)}</td>${amt ? h`<td class="ck-num">${cur2(n.amtT - n.amtS, cur)}</td><td class="ck-num">${cur2(n.costT - n.costS, cur)}</td><td class="ck-num">${cur2(n.amtT - n.costT, cur)}</td>` : ""}<td>${perf(n)}</td>`;
     }
     var body = flat.map(function (x) {
-      return h`<tr class="ck-sumrow depth-${x.depth}"><td style="padding-left:${14 + x.depth * 22}px">${x.leaf ? h`<span class="ck-sumleaf"></span>` : h`<button class="ck-iconbtn ck-tog" data-act="rep-tog" data-k="${x.key}" aria-expanded="${x.open}" aria-label="${x.open ? "Collapse" : "Expand"} ${x.n.label}">${CK.icon(x.open ? "chevD" : "chevR", 13)}</button>`}${x.n.color ? U.dot(x.n.color, 9) + " " : ""}${x.n.label}</td>${cells(x.n)}</tr>`;
+      return h`<tr class="ck-sumrow depth-${x.depth}"><td style="padding-left:${14 + x.depth * 22}px">${x.leaf ? h`<span class="ck-sumleaf"></span>` : h`<button class="ck-iconbtn ck-tog" data-act="rep-tog" data-k="${x.key}" aria-expanded="${x.open}" aria-label="${x.open ? "Collapse" : "Expand"} ${x.n.label}">${CK.icon(x.open ? "chevD" : "chevR", 13)}</button>`}${x.n.color ? h`${U.dot(x.n.color, 9)} ` : ""}${x.n.label}</td>${cells(x.n)}</tr>`;
     });
     return h`${R.header("assignments")}${R.bar("assignments", { only: ["team", "client", "project", "task"], noRounding: true, actions: actions })}
       ${strip([["Scheduled", F.dur(tot.sched)], ["Tracked", F.dur(tot.trk)], ["Difference", devStr(tot.trk - tot.sched)]].concat(amt ? [["Expected profit", cur2(tot.amtS - tot.costS, cur)], ["Realized profit", cur2(tot.amtT - tot.costT, cur)]] : []))}
@@ -294,7 +294,7 @@
       head = ["USER", "POLICY", "FROM", "TO", "AMOUNT", "STATUS", "NOTE"].map(function (c) { return h`<th>${c}</th>`; });
       body = rows.map(function (q) {
         var p = CK.policy(q.policyId);
-        return h`<tr><td>${CK.userName(q.userId)}</td><td>${p ? U.dot(p.color, 9) + " " + p.name : q.type}</td><td>${F.date(q.from)}</td><td>${F.date(q.to)}</td><td>${TS.num(C.requestAmount(q), 2)}${p ? unitOf(p) : "d"}${q.halfDay ? " (half day)" : ""}</td><td>${TO_STATUS[q.status] || q.status}</td><td>${q.note || ""}</td></tr>`;
+        return h`<tr><td>${CK.userName(q.userId)}</td><td>${p ? h`${U.dot(p.color, 9)} ${p.name}` : q.type}</td><td>${F.date(q.from)}</td><td>${F.date(q.to)}</td><td>${TS.num(C.requestAmount(q), 2)}${p ? unitOf(p) : "d"}${q.halfDay ? " (half day)" : ""}</td><td>${TO_STATUS[q.status] || q.status}</td><td>${q.note || ""}</td></tr>`;
       });
     }
     return h`${R.header("timeoff")}${R.bar("timeoff", { only: ["team"], noRounding: true, noAmount: true, actions: actions })}${tableOrEmpty(rows, head, body)}`;
@@ -375,7 +375,7 @@
       var p = x.projectId ? CK.proj(x.projectId) : null;
       var cat = TS.byId(CK.S().expenseCategories, x.categoryId);
       var st = expStatus(x);
-      return h`<tr><td>${F.date(x.date)}</td><td>${CK.userName(x.userId)}</td><td>${p ? h`<span class="ck-projchip" style="color:${p.color}">${p.name}</span>` : h`<span class="ck-muted">No project</span>`}</td><td>${cat ? cat.name : ""}</td><td>${x.note || ""}</td><td class="ck-num">${cat && cat.hasUnit ? x.quantity + " " + cat.unit : ""}</td><td class="ck-num">${TS.num(x.amount, 2)} ${expCurrency(x)}</td><td>${x.billable ? "Yes" : "No"}</td><td><span class="ck-badge ck-badge-${st === "Approved" ? "ok" : st === "Pending" ? "warn" : st === "Rejected" ? "bad" : "muted"}">${st}</span></td><td>${x.receipt ? h`<button class="ck-link" data-act="ex-receipt" data-id="${x.id}">${x.receipt}</button>` : ""}</td></tr>`;
+      return h`<tr><td>${F.date(x.date)}</td><td>${CK.userName(x.userId)}</td><td>${p ? h`<span class="ck-projchip" style="color:${p.color}">${p.name}</span>` : h`<span class="ck-muted">No project</span>`}</td><td>${cat ? cat.name : ""}</td><td>${x.note || ""}</td><td class="ck-num">${cat && cat.hasUnit ? x.quantity + " " + cat.unit : ""}</td><td class="ck-num">${TS.num(x.amount, 2)} ${expCurrency(x)}</td><td>${x.billable ? "Yes" : "No"}</td><td><span class="ck-badge ck-badge-${st === "Approved" ? "ok" : st === "Pending" ? "warn" : st === "Rejected" ? "bad" : "muted"}">${st}</span></td><td>${x.receipt ? h`<button class="ck-link" data-act="ex-receipt" data-id="${x.id}">${x.receipt.name}</button>` : ""}</td></tr>`;
     }))}`;
     void r;
   };

@@ -38,6 +38,24 @@
   color: var(--t-ink);
   font: 14px/1.4 var(--ts-font);
 }
+.t-vars {
+  --t-suite: #0078d4;
+  --t-brand: #005a9e;
+  --t-brand2: #2b88d8;
+  --t-head: #bfddf4;
+  --t-sec: #bfddf4;
+  --t-ro: #f4f4f4;
+  --t-ink: #201f1e;
+  --t-muted: #605e5c;
+  --t-line: #e1dfdd;
+  --t-bg: #ffffff;
+  --t-page: #faf9f8;
+  --t-ok: #107c10;
+  --t-bad: #a4262c;
+  --t-warn: #ca5010;
+  --t-card: #ffffff;
+  --t-input: #ffffff;
+}
 .t-th-dark {
   --t-suite: #1b1a19;
   --t-brand: #0f1b2a;

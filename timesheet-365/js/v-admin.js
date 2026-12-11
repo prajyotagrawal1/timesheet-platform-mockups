@@ -62,16 +62,16 @@
   /* ---------- bulk import (shared by clients, projects, tasks, activities) ---------- */
   T.bulk = (o) => {
     if (!T.has("bulk")) return U.upgradePrompt("bulk");
-    const box = (inner) => '<p class="t-muted">' + e(o.help || "Download the sample file, fill it in and upload it.") + " Maximum " + (o.limit || 1000).toLocaleString("en-US") + " rows per file.</p><div class=\"t-bulk-a\">" + U.btn("Download sample file", "bulk-sample", { sec: true, icon: "download" }).s + U.btn("Choose file (.xlsx, .csv)", "bulk-pick", { primary: true, icon: "upload" }).s + '</div><div id="bulk-res">' + (inner || "") + "</div>";
+    const box = (inner) => '<p class="t-muted">' + e(o.help || "Download the sample file, fill it in and upload it.") + " Maximum " + (o.limit || 1000).toLocaleString("en-US") + " rows per file.</p><div class=\"t-bulk-a\">" + U.btn("Download sample file", "adm-bulk-sample", { sec: true, icon: "download" }).s + U.btn("Choose file (.xlsx, .csv)", "adm-bulk-pick", { primary: true, icon: "upload" }).s + '</div><div id="bulk-res">' + (inner || "") + "</div>";
     const hd = U.modal({ title: o.title, size: "lg", body: T.raw(box("")), actions: [{ label: "Close", primary: true }] });
     T.bulkCtx = { o, hd, box };
   };
-  T.act("bulk-sample", () => {
+  T.act("adm-bulk-sample", () => {
     const o = T.bulkCtx.o;
     T.dlXlsx(o.sampleName + ".xlsx", [o.headers].concat(o.sample), "Sample");
     T.ok("Sample file downloaded.");
   });
-  T.act("bulk-pick", async () => {
+  T.act("adm-bulk-pick", async () => {
     const { o, hd } = T.bulkCtx;
     const files = await T.pickFile(".xlsx,.csv", false);
     if (!files.length) return;
@@ -145,12 +145,12 @@
       ];
       T.cf.list("Clients").forEach((f) => cols.splice(cols.length - 1, 0, { k: "cf" + f.id, label: f.name, get: (r) => (r.custom || {})[f.id] || "" }));
       const edit = can0("clients.edit");
-      return h`<div class="t-page">${head(T.titleP("client"), "Administration > " + T.titleP("client"), h`${edit ? U.btn("Add", "cl-add", { primary: true, icon: "plus" }) : ""}${edit ? (T.has("bulk") ? U.btn("Add Bulk", "cl-bulk", { sec: true }) : U.btn("Add Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${edit ? (T.has("bulk") ? U.btn("Update Bulk", "cl-bulk-upd", { sec: true }) : U.btn("Update Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "clients", "data-file": "Clients" })}${archBtn(st, "clients")}${edit ? U.btn("Delete", "cl-del-bulk", { sec: true, icon: "trash" }) : ""}`)}${U.grid({ id: "clients", cols, rows, rowId: (r) => r.id, sel: edit, actions: (r) => (edit ? h`${U.ib("edit", "Edit " + r.name, "cl-edit", { "data-id": r.id })}${U.ib("archive", (r.archived ? "Unarchive " : "Archive ") + r.name, "cl-arch", { "data-id": r.id })}${U.ib("trash", "Delete " + r.name, "cl-del", { "data-id": r.id }, "danger")}` : ""), empty: "No Data Available" })}</div>`;
+      return h`<div class="t-page">${head(T.titleP("client"), "Administration > " + T.titleP("client"), h`${edit ? U.btn("Add", "adm-cl-add", { primary: true, icon: "plus" }) : ""}${edit ? (T.has("bulk") ? U.btn("Add Bulk", "adm-cl-bulk", { sec: true }) : U.btn("Add Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${edit ? (T.has("bulk") ? U.btn("Update Bulk", "adm-cl-bulk-upd", { sec: true }) : U.btn("Update Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "clients", "data-file": "Clients" })}${archBtn(st, "clients")}${edit ? U.btn("Delete", "adm-cl-del-bulk", { sec: true, icon: "trash" }) : ""}`)}${U.grid({ id: "clients", cols, rows, rowId: (r) => r.id, sel: edit, actions: (r) => (edit ? h`${U.ib("edit", "Edit " + r.name, "adm-cl-edit", { "data-id": r.id })}${U.ib("archive", (r.archived ? "Unarchive " : "Archive ") + r.name, "adm-cl-arch", { "data-id": r.id })}${U.ib("trash", "Delete " + r.name, "adm-cl-del", { "data-id": r.id }, "danger")}` : ""), empty: "No Data Available" })}</div>`;
     },
   });
   const can0 = (cap) => P.can(uid(), cap);
-  T.act("cl-add", () => clientPanel(null));
-  T.act("cl-edit", (el) => clientPanel(T.client(el.getAttribute("data-id"))));
+  T.act("adm-cl-add", () => clientPanel(null));
+  T.act("adm-cl-edit", (el) => clientPanel(T.client(el.getAttribute("data-id"))));
   const CL = { step: 0, data: {}, id: null, docs: [], custom: {}, hd: null };
   const clientPanel = (c) => {
     if (!can("clients.edit")) return;
@@ -172,9 +172,9 @@
         '<div class="t-cols t-cols-2">' + U.fld("Address 1", U.in("address", d.address)).s + U.fld("Address 2", U.in("address2", d.address2)).s + U.fld("City", U.in("city", d.city)).s + U.fld("State", U.in("state", d.state)).s + U.fld("Country", U.in("country", d.country)).s + U.fld("Postal Code", U.in("postal", d.postal)).s + U.fld("Currency", T.raw(sel("currency", T.CURRENCIES, d.currency))).s + U.fld("Payment Terms (days)", U.in("paymentTerms", d.paymentTerms, { type: "number", min: 0, max: 365 }), { err: "paymentTerms", hint: "Used for the invoice due date." }).s + "</div>" + T.cf.inputs("Clients", CL.custom);
     else if (CL.step === 1) body = '<div class="t-cols t-cols-2">' + U.fld("Contact Name", U.in("contact", d.contact), { err: "contact" }).s + U.fld("Email", U.in("email", d.email, { type: "email" }), { err: "email", hint: "Invoices are sent to this address." }).s + U.fld("Phone", U.in("phone", d.phone), { err: "phone" }).s + "</div>";
     else
-      body = '<p class="t-muted">Attach contracts or NDAs (pdf, docx, xlsx, png; 5 MB each).</p>' + (CL.docs.length ? '<ul class="t-doclist">' + CL.docs.map((x, i) => "<li>" + T.icon("file", 14).s + " " + e(x.name) + ' <span class="t-muted">' + e(T.fileSize(x.size)) + "</span>" + U.ib("x", "Remove " + x.name, "cl-doc-rm", { "data-i": i }).s + "</li>").join("") + "</ul>" : '<div class="t-empty"><div class="t-empty-t">No documents</div></div>') + U.btn("Upload document", "cl-doc-add", { sec: true, icon: "upload" }).s;
+      body = '<p class="t-muted">Attach contracts or NDAs (pdf, docx, xlsx, png; 5 MB each).</p>' + (CL.docs.length ? '<ul class="t-doclist">' + CL.docs.map((x, i) => "<li>" + T.icon("file", 14).s + " " + e(x.name) + ' <span class="t-muted">' + e(T.fileSize(x.size)) + "</span>" + U.ib("x", "Remove " + x.name, "adm-cl-doc-rm", { "data-i": i }).s + "</li>").join("") + "</ul>" : '<div class="t-empty"><div class="t-empty-t">No documents</div></div>') + U.btn("Upload document", "adm-cl-doc-add", { sec: true, icon: "upload" }).s;
     const last = CL.step === 2;
-    return U.steps(["General Details", "Contact", "Document"], CL.step).s + '<div id="cl-body">' + body + '</div><div class="t-pnl-foot">' + (CL.step ? U.btn("Back", "cl-back", { sec: true }).s : "") + '<span class="t-sp"></span>' + U.btn("Cancel", "cl-cancel", { sec: true }).s + U.btn(last ? (CL.id ? "Save " + T.title("client") : "Add " + T.title("client")) : "Save and Continue", last ? "cl-save" : "cl-next", { primary: true }).s + "</div>";
+    return U.steps(["General Details", "Contact", "Document"], CL.step).s + '<div id="cl-body">' + body + '</div><div class="t-pnl-foot">' + (CL.step ? U.btn("Back", "adm-cl-back", { sec: true }).s : "") + '<span class="t-sp"></span>' + U.btn("Cancel", "adm-cl-cancel", { sec: true }).s + U.btn(last ? (CL.id ? "Save " + T.title("client") : "Add " + T.title("client")) : "Save and Continue", last ? "adm-cl-save" : "adm-cl-next", { primary: true }).s + "</div>";
   };
   const clRead = () => Object.assign(CL.data, U.readForm ? {} : {}, readInto(CL.hd.body, CL.data));
   const readInto = (root, base) => {
@@ -197,7 +197,7 @@
   const clShow = () => {
     CL.hd.body.innerHTML = clStep();
   };
-  T.act("cl-next", () => {
+  T.act("adm-cl-next", () => {
     const errs = {};
     clRead();
     CL.custom = T.cf.read("Clients", TS.ui.readForm(CL.hd.body), errs, CL.custom);
@@ -209,13 +209,13 @@
     CL.step++;
     clShow();
   });
-  T.act("cl-back", () => {
+  T.act("adm-cl-back", () => {
     clRead();
     CL.step--;
     clShow();
   });
-  T.act("cl-cancel", () => CL.hd.close());
-  T.act("cl-doc-add", async () => {
+  T.act("adm-cl-cancel", () => CL.hd.close());
+  T.act("adm-cl-doc-add", async () => {
     const f = await T.pickFile(".pdf,.docx,.xlsx,.png,.jpg", true);
     f.forEach((x) => {
       if (x.size > 5 * 1048576) return T.err(x.name + " is larger than 5 MB.");
@@ -223,11 +223,11 @@
     });
     clShow();
   });
-  T.act("cl-doc-rm", (el) => {
+  T.act("adm-cl-doc-rm", (el) => {
     CL.docs.splice(Number(el.getAttribute("data-i")), 1);
     clShow();
   });
-  T.act("cl-save", () => {
+  T.act("adm-cl-save", () => {
     const errs = {};
     const prev = CL.id ? T.client(CL.id) : null;
     clRead();
@@ -248,7 +248,7 @@
     CL.hd.close();
     T.ok(T.title("client") + " " + (prev ? "updated." : "added."));
   });
-  T.act("cl-arch", (el) => {
+  T.act("adm-cl-arch", (el) => {
     if (!can("clients.edit")) return;
     const c = T.client(el.getAttribute("data-id"));
     T.commit(() => (c.archived = !c.archived));
@@ -266,8 +266,8 @@
     if (U.gridState("clients")) U.gridState("clients").sel = {};
     ok.length ? T.ok(T.plural(ok.length, T.title("client").toLowerCase()) + " deleted.") : T.err("Nothing deleted: the selected " + T.titleP("client").toLowerCase() + " have projects.");
   };
-  T.act("cl-del", (el) => delClients([el.getAttribute("data-id")]));
-  T.act("cl-del-bulk", () => delClients(U.gridSelected("clients")));
+  T.act("adm-cl-del", (el) => delClients([el.getAttribute("data-id")]));
+  T.act("adm-cl-del-bulk", () => delClients(U.gridSelected("clients")));
   const clientBulk = (update) => {
     if (!can("clients.edit")) return;
     T.bulk({
@@ -301,8 +301,8 @@
         }),
     });
   };
-  T.act("cl-bulk", () => clientBulk(false));
-  T.act("cl-bulk-upd", () => clientBulk(true));
+  T.act("adm-cl-bulk", () => clientBulk(false));
+  T.act("adm-cl-bulk-upd", () => clientBulk(true));
 
   /* ================= Projects ================= */
   const hoursTxt = (m) => (m ? T.hm(m) : "");
@@ -331,7 +331,7 @@
       T.cf.list("Projects").forEach((f) => cols.splice(cols.length - 1, 0, { k: "cf" + f.id, label: f.name, get: (p) => (p.custom || {})[f.id] || "" }));
       const open = r.query.open;
       if (open && T.project(open) && !T.rt.admOpened) T.rt.admOpened = open;
-      return h`<div class="t-page">${head(T.titleP("project"), "Administration > " + T.titleP("project"), h`${adm ? U.btn("Add", "pj-add", { primary: true, icon: "plus" }) : ""}${adm ? (T.has("bulk") ? U.btn("Add Bulk", "pj-bulk", { sec: true }) : U.btn("Add Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${adm ? (T.has("bulk") ? U.btn("Update Bulk", "pj-bulk-upd", { sec: true }) : U.btn("Update Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "projects", "data-file": "Projects" })}${archBtn(st, "projects")}${adm && T.has("deleteProjects") ? U.btn("Delete", "pj-del-bulk", { sec: true, icon: "trash" }) : ""}`)}${U.grid({ id: "projects", cols, rows, rowId: (p) => p.id, sel: adm && T.has("deleteProjects"), actions: (p) => h`${P.can(uid(), "projects.edit", p.id) ? h`${U.ib("edit", "Edit " + p.name, "pj-edit", { "data-id": p.id })}${U.ib("archive", (p.archived ? "Unarchive " : "Archive ") + p.name, "pj-arch", { "data-id": p.id })}${T.has("disableProjects") ? U.ib("pause", (p.status === "Active" ? "Disable " : "Enable ") + p.name, "pj-toggle", { "data-id": p.id }) : ""}${T.has("deleteProjects") ? U.ib("trash", "Delete " + p.name, "pj-del", { "data-id": p.id }, "danger") : ""}` : U.ib("eye", "View " + p.name, "pj-edit", { "data-id": p.id })}`, empty: "No Data Available" })}</div>`;
+      return h`<div class="t-page">${head(T.titleP("project"), "Administration > " + T.titleP("project"), h`${adm ? U.btn("Add", "adm-pj-add", { primary: true, icon: "plus" }) : ""}${adm ? (T.has("bulk") ? U.btn("Add Bulk", "adm-pj-bulk", { sec: true }) : U.btn("Add Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${adm ? (T.has("bulk") ? U.btn("Update Bulk", "adm-pj-bulk-upd", { sec: true }) : U.btn("Update Bulk", "upgrade", { sec: true, a: { "data-f": "bulk" } })) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "projects", "data-file": "Projects" })}${archBtn(st, "projects")}${adm && T.has("deleteProjects") ? U.btn("Delete", "adm-pj-del-bulk", { sec: true, icon: "trash" }) : ""}`)}${U.grid({ id: "projects", cols, rows, rowId: (p) => p.id, sel: adm && T.has("deleteProjects"), actions: (p) => h`${P.can(uid(), "projects.edit", p.id) ? h`${U.ib("edit", "Edit " + p.name, "adm-pj-edit", { "data-id": p.id })}${U.ib("archive", (p.archived ? "Unarchive " : "Archive ") + p.name, "adm-pj-arch", { "data-id": p.id })}${T.has("disableProjects") ? U.ib("pause", (p.status === "Active" ? "Disable " : "Enable ") + p.name, "adm-pj-toggle", { "data-id": p.id }) : ""}${T.has("deleteProjects") ? U.ib("trash", "Delete " + p.name, "adm-pj-del", { "data-id": p.id }, "danger") : ""}` : U.ib("eye", "View " + p.name, "adm-pj-edit", { "data-id": p.id })}`, empty: "No Data Available" })}</div>`;
     },
     after: () => {
       if (T.rt.admOpened) {
@@ -379,9 +379,9 @@
       const wf = S().workflows.filter((w) => w.status === "Active");
       return (
         '<div class="t-cols t-cols-2">' + U.fld(T.title("project") + " Manager", U.combo("pmId", userItems(T.activeUsers().filter((u) => ["Admin", "Program Manager", "Project Manager"].includes(u.role))), d.pmId, { disabled: ro }), { req: true, err: "pmId", info: "The manager approves timesheets when the approver is Project Manager. Add the manager to the team below to log time." }).s + U.fld(T.title("project") + " Observers", U.multi("observers", userItems(), d.observers, { ph: "Select observers", disabled: ro }), { info: "Observers can see the project's reports but cannot approve." }).s + "</div>" +
-        U.fld("Approvers", T.raw('<div class="t-radios t-radios-v">' + U.radio("apprMode", "pm", d.approvers[0] !== "Workflow", "Project Manager", { a: { "data-change": "pf-appr" } }).s + U.radio("apprMode", "wf", d.approvers[0] === "Workflow", "Approval Workflow", { a: { "data-change": "pf-appr" } }).s + "</div>" + (d.approvers[0] === "Workflow" ? U.combo("workflowId", wf.map((w) => ({ id: w.id, label: w.name, sub: w.levels.length + " level(s)" })), d.workflowId, { ph: "Select workflow", disabled: ro }).s : "")), { req: true, err: "workflowId", hint: d.autoApprove ? "Auto Approve is on, so approvers are not used." : "" }).s +
+        U.fld("Approvers", T.raw('<div class="t-radios t-radios-v">' + U.radio("apprMode", "pm", d.approvers[0] !== "Workflow", "Project Manager", { a: { "data-change": "adm-pf-appr" } }).s + U.radio("apprMode", "wf", d.approvers[0] === "Workflow", "Approval Workflow", { a: { "data-change": "adm-pf-appr" } }).s + "</div>" + (d.approvers[0] === "Workflow" ? U.combo("workflowId", wf.map((w) => ({ id: w.id, label: w.name, sub: w.levels.length + " level(s)" })), d.workflowId, { ph: "Select workflow", disabled: ro }).s : "")), { req: true, err: "workflowId", hint: d.autoApprove ? "Auto Approve is on, so approvers are not used." : "" }).s +
         '<h3 class="t-sec-t">' + T.title("project") + ' Team Members</h3><table class="t-tbl t-tbl-s"><thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
-        (d.team.length ? d.team.map((m, i) => "<tr><td>" + T.person(m.userId, 22).s + "</td><td>" + (ro ? e(m.role) : U.in("trole_" + i, m.role, { cls: "t-in-s", a: { "data-change": "pf-role", "data-i": i }, label: "Role" }).s) + "</td><td>" + (ro ? T.status(m.status).s : U.sel("tst_" + i, ["Active", "Paused"], m.status, { cls: "t-sel-s", a: { "data-change": "pf-mstat", "data-i": i }, label: "Member status" }).s) + '</td><td class="t-td-act">' + (ro ? "" : U.ib("trash", "Remove " + T.uname(m.userId), "pf-mrm", { "data-i": i }, "danger").s) + "</td></tr>").join("") : '<tr><td colspan="4" class="t-td-empty">No members yet</td></tr>') + "</tbody></table>" + (ro ? "" : U.btn("+ Add Members", "pf-madd", { sec: true }).s)
+        (d.team.length ? d.team.map((m, i) => "<tr><td>" + T.person(m.userId, 22).s + "</td><td>" + (ro ? e(m.role) : U.in("trole_" + i, m.role, { cls: "t-in-s", a: { "data-change": "adm-pf-role", "data-i": i }, label: "Role" }).s) + "</td><td>" + (ro ? T.status(m.status).s : U.sel("tst_" + i, ["Active", "Paused"], m.status, { cls: "t-sel-s", a: { "data-change": "adm-pf-mstat", "data-i": i }, label: "Member status" }).s) + '</td><td class="t-td-act">' + (ro ? "" : U.ib("trash", "Remove " + T.uname(m.userId), "adm-pf-mrm", { "data-i": i }, "danger").s) + "</td></tr>").join("") : '<tr><td colspan="4" class="t-td-empty">No members yet</td></tr>') + "</tbody></table>" + (ro ? "" : U.btn("+ Add Members", "adm-pf-madd", { sec: true }).s)
       );
     }
     if (PF.tab === "tasks") {
@@ -389,7 +389,7 @@
       return (
         (PF.id ? '<p class="t-muted">' + ex.length + " existing " + T.titleP("task").toLowerCase() + " on this project. Manage them in Administration > " + e(T.titleP("task")) + ".</p>" : "") +
         '<table class="t-tbl t-tbl-s"><thead><tr><th>' + e(T.title("task")) + " Name</th><th>Start</th><th>End</th><th>Allocated Hours</th><th>Assign To</th><th></th></tr></thead><tbody>" +
-        (d.tasks.length ? d.tasks.map((t, i) => '<tr><td>' + U.in("tn_" + i, t.name, { cls: "t-in-s", a: { "data-change": "pf-tf", "data-i": i, "data-f": "name" }, label: "Task name" }).s + "</td><td>" + U.date("ts_" + i, t.start, { a: { "data-change": "pf-tf", "data-i": i, "data-f": "start" } }).s + "</td><td>" + U.date("te_" + i, t.end, { a: { "data-change": "pf-tf", "data-i": i, "data-f": "end" } }).s + "</td><td>" + U.in("ta_" + i, t.allocated ? T.hm(t.allocated, true) : "", { cls: "t-in-s", ph: "hh:mm", a: { "data-change": "pf-tf", "data-i": i, "data-f": "allocated" }, label: "Allocated hours" }).s + "</td><td>" + U.multi("tas_" + i, userItems(d.team.map((m) => T.user(m.userId)).filter(Boolean)), t.assignees, { ph: "Everyone", a: { "data-change": "pf-tf", "data-i": i, "data-f": "assignees" } }).s + "</td><td>" + (ro ? "" : U.ib("trash", "Remove task row", "pf-trm", { "data-i": i }, "danger").s) + "</td></tr>").join("") : '<tr><td colspan="6" class="t-td-empty">No tasks added here</td></tr>') + "</tbody></table>" + (ro ? "" : U.btn("+ Add task", "pf-tadd", { sec: true }).s)
+        (d.tasks.length ? d.tasks.map((t, i) => '<tr><td>' + U.in("tn_" + i, t.name, { cls: "t-in-s", a: { "data-change": "adm-pf-tf", "data-i": i, "data-f": "name" }, label: "Task name" }).s + "</td><td>" + U.date("ts_" + i, t.start, { a: { "data-change": "adm-pf-tf", "data-i": i, "data-f": "start" } }).s + "</td><td>" + U.date("te_" + i, t.end, { a: { "data-change": "adm-pf-tf", "data-i": i, "data-f": "end" } }).s + "</td><td>" + U.in("ta_" + i, t.allocated ? T.hm(t.allocated, true) : "", { cls: "t-in-s", ph: "hh:mm", a: { "data-change": "adm-pf-tf", "data-i": i, "data-f": "allocated" }, label: "Allocated hours" }).s + "</td><td>" + U.multi("tas_" + i, userItems(d.team.map((m) => T.user(m.userId)).filter(Boolean)), t.assignees, { ph: "Everyone", a: { "data-change": "adm-pf-tf", "data-i": i, "data-f": "assignees" } }).s + "</td><td>" + (ro ? "" : U.ib("trash", "Remove task row", "adm-pf-trm", { "data-i": i }, "danger").s) + "</td></tr>").join("") : '<tr><td colspan="6" class="t-td-empty">No tasks added here</td></tr>') + "</tbody></table>" + (ro ? "" : U.btn("+ Add task", "adm-pf-tadd", { sec: true }).s)
       );
     }
     const b = d.billing;
@@ -397,7 +397,7 @@
     const bill = d.billable;
     return (
       (!bill ? U.note("This project is non-billable. Turn on Billable on the General tab to bill hours.", "warn").s : "") +
-      '<div class="t-cols t-cols-2">' + U.fld("Billing method", T.raw(U.sel("bmethod", methods.map((m) => ({ value: m[0], label: m[1] + (m[2] && !T.has(m[2]) ? " (" + T.planFor(m[2]) + ")" : "") })), b.method, { disabled: ro || !bill, a: { "data-change": "pf-bm" } }).s), { err: "bmethod" }).s + U.fld("Currency", T.raw(U.sel("bcur", T.CURRENCIES, b.currency, { disabled: ro || !bill }).s)).s + U.fld(b.method === "flat" ? "Hourly Rate" : "Default Hourly Rate", U.in("brate", b.rate || "", { type: "number", min: 0, step: "0.01", disabled: ro || !bill }), { err: "brate" }).s + U.fld("Budget amount", U.in("budgetAmount", d.budgetAmount || "", { type: "number", min: 0, disabled: ro || !bill }), { hint: "Alerts go to the project manager at 80% and 100%." }).s + "</div>" +
+      '<div class="t-cols t-cols-2">' + U.fld("Billing method", T.raw(U.sel("bmethod", methods.map((m) => ({ value: m[0], label: m[1] + (m[2] && !T.has(m[2]) ? " (" + T.planFor(m[2]) + ")" : "") })), b.method, { disabled: ro || !bill, a: { "data-change": "adm-pf-bm" } }).s), { err: "bmethod" }).s + U.fld("Currency", T.raw(U.sel("bcur", T.CURRENCIES, b.currency, { disabled: ro || !bill }).s)).s + U.fld(b.method === "flat" ? "Hourly Rate" : "Default Hourly Rate", U.in("brate", b.rate || "", { type: "number", min: 0, step: "0.01", disabled: ro || !bill }), { err: "brate" }).s + U.fld("Budget amount", U.in("budgetAmount", d.budgetAmount || "", { type: "number", min: 0, disabled: ro || !bill }), { hint: "Alerts go to the project manager at 80% and 100%." }).s + "</div>" +
       (T.s().settings.features.permissions.tm ? '<div class="t-spec t-spec-tog"><div class="t-spec-l"><span>Time and Material</span><small>Invoice actual billable hours at the rates above.</small></div><div class="t-spec-c">' + U.tog("tm", !!d.tm, { disabled: ro || !bill }).s + "</div></div>" : "") +
       (b.method === "individual" || b.method === "individualOnsite"
         ? '<h3 class="t-sec-t">Rates per user</h3><table class="t-tbl t-tbl-s"><thead><tr><th>User</th><th>Regular Rate</th>' + (b.method === "individualOnsite" ? "<th>Onsite Rate</th>" : "") + "</tr></thead><tbody>" + (d.team.length ? d.team.map((m) => { const r = b.userRates[m.userId] || { regular: "", onsite: "" }; return "<tr><td>" + T.person(m.userId, 22).s + "</td><td>" + U.in("ur_" + m.userId, r.regular, { type: "number", min: 0, step: "0.01", cls: "t-in-s", disabled: ro || !bill, label: "Regular rate" }).s + "</td>" + (b.method === "individualOnsite" ? "<td>" + U.in("uo_" + m.userId, r.onsite, { type: "number", min: 0, step: "0.01", cls: "t-in-s", disabled: ro || !bill, label: "Onsite rate" }).s + "</td>" : "") + "</tr>"; }).join("") : '<tr><td colspan="3" class="t-td-empty">Add team members on the People tab first</td></tr>') + "</tbody></table>"
@@ -405,7 +405,7 @@
       (b.method === "activity" ? '<h3 class="t-sec-t">Rates per activity</h3><table class="t-tbl t-tbl-s"><thead><tr><th>Activity</th><th>Hourly rate</th></tr></thead><tbody>' + S().activities.filter((a) => a.status === "Active" && (a.type === "Global" || a.projectId === PF.id)).map((a) => "<tr><td>" + e(a.name) + "</td><td>" + U.in("ar_" + a.id, b.activityRates[a.id] == null ? "" : b.activityRates[a.id], { type: "number", min: 0, step: "0.01", cls: "t-in-s", disabled: ro || !bill, label: a.name + " rate" }).s + "</td></tr>").join("") + "</tbody></table>" : "")
     );
   };
-  const pfView = () => U.tabs(pfTabs, PF.tab, "pf-tab").s + '<div id="pf-body">' + pfBody() + '</div><div class="t-pnl-foot"><span class="t-sp"></span>' + U.btn(PF.ro ? "Close" : "Cancel", "pf-cancel", { sec: true }).s + (PF.ro ? "" : PF.tab !== "billing" ? U.btn("Save and Continue", "pf-next", { primary: true }).s + U.btn(PF.id ? "Save" : "Save " + T.title("project"), "pf-save", { sec: true }).s : U.btn(PF.id ? "Save" : "Save " + T.title("project"), "pf-save", { primary: true }).s) + "</div>";
+  const pfView = () => U.tabs(pfTabs, PF.tab, "adm-pf-tab").s + '<div id="pf-body">' + pfBody() + '</div><div class="t-pnl-foot"><span class="t-sp"></span>' + U.btn(PF.ro ? "Close" : "Cancel", "adm-pf-cancel", { sec: true }).s + (PF.ro ? "" : PF.tab !== "billing" ? U.btn("Save and Continue", "adm-pf-next", { primary: true }).s + U.btn(PF.id ? "Save" : "Save " + T.title("project"), "adm-pf-save", { sec: true }).s : U.btn(PF.id ? "Save" : "Save " + T.title("project"), "adm-pf-save", { primary: true }).s) + "</div>";
   const pfDraw = () => (PF.hd.body.innerHTML = pfView());
   /** Read the visible tab back into the working copy. */
   const pfRead = () => {
@@ -452,24 +452,24 @@
     }
     return errs;
   };
-  T.act("pf-tab", (el) => {
+  T.act("adm-pf-tab", (el) => {
     const errs = pfRead();
     if (errs && Object.keys(errs).length) return U.showErrors(PF.hd.body, errs);
     PF.tab = el.getAttribute("data-id");
     pfDraw();
   });
-  T.act("pf-next", () => {
+  T.act("adm-pf-next", () => {
     const errs = pfRead();
     if (errs && Object.keys(errs).length) return U.showErrors(PF.hd.body, errs);
     PF.tab = pfTabs[Math.min(pfTabs.length - 1, pfTabs.findIndex((t) => t.id === PF.tab) + 1)].id;
     pfDraw();
   });
-  T.act("pf-cancel", () => PF.hd.close());
-  T.act("pf-appr", () => {
+  T.act("adm-pf-cancel", () => PF.hd.close());
+  T.act("adm-pf-appr", () => {
     pfRead();
     pfDraw();
   });
-  T.act("pf-bm", (el) => {
+  T.act("adm-pf-bm", (el) => {
     if (el.value === "individual" && !T.has("userRates")) {
       el.value = PF.d.billing.method;
       return U.upgradePrompt("userRates");
@@ -481,14 +481,14 @@
     pfRead();
     pfDraw();
   });
-  T.act("pf-role", (el) => (PF.d.team[Number(el.getAttribute("data-i"))].role = el.value));
-  T.act("pf-mstat", (el) => (PF.d.team[Number(el.getAttribute("data-i"))].status = el.value));
-  T.act("pf-mrm", (el) => {
+  T.act("adm-pf-role", (el) => (PF.d.team[Number(el.getAttribute("data-i"))].role = el.value));
+  T.act("adm-pf-mstat", (el) => (PF.d.team[Number(el.getAttribute("data-i"))].status = el.value));
+  T.act("adm-pf-mrm", (el) => {
     PF.d.team.splice(Number(el.getAttribute("data-i")), 1);
     pfRead();
     pfDraw();
   });
-  T.act("pf-madd", (el) => {
+  T.act("adm-pf-madd", (el) => {
     const have = PF.d.team.map((m) => m.userId);
     TS.ui.picker(el, {
       items: T.activeUsers().filter((u) => !have.includes(u.id)).map((u) => ({ id: u.id, label: u.name, sub: u.dept })),
@@ -501,15 +501,15 @@
       },
     });
   });
-  T.act("pf-tadd", () => {
+  T.act("adm-pf-tadd", () => {
     PF.d.tasks.push({ name: "", start: PF.d.start, end: "", allocated: 0, assignees: [] });
     PF.hd.body.querySelector("#pf-body").innerHTML = pfBody();
   });
-  T.act("pf-trm", (el) => {
+  T.act("adm-pf-trm", (el) => {
     PF.d.tasks.splice(Number(el.getAttribute("data-i")), 1);
     PF.hd.body.querySelector("#pf-body").innerHTML = pfBody();
   });
-  T.act("pf-tf", (el) => {
+  T.act("adm-pf-tf", (el) => {
     const t = PF.d.tasks[Number(el.getAttribute("data-i"))];
     const f = el.getAttribute("data-f");
     if (f === "allocated") t.allocated = T.parseDur(el.value) || 0;
@@ -517,13 +517,13 @@
     else if (f === "start" || f === "end") t[f] = U.dv(el.value).iso;
     else t[f] = el.value;
   });
-  T.act("pf-att-add", async () => {
+  T.act("adm-pf-att-add", async () => {
     pfRead();
     const f = await T.pickFile(".pdf,.docx,.xlsx,.png,.jpg", true);
     f.forEach((x) => (x.size > 5 * 1048576 ? T.err(x.name + " is larger than 5 MB.") : PF.d.attachments.push({ name: x.name, size: x.size })));
     pfDraw();
   });
-  T.act("pf-att-rm", (el) => {
+  T.act("adm-pf-att-rm", (el) => {
     pfRead();
     PF.d.attachments.splice(Number(el.getAttribute("data-i")), 1);
     pfDraw();
@@ -552,7 +552,7 @@
     });
     return out;
   };
-  T.act("pf-save", () => {
+  T.act("adm-pf-save", () => {
     const first = pfRead();
     if (first && Object.keys(first).length) return U.showErrors(PF.hd.body, first);
     const errs = pfValidate();
@@ -578,16 +578,16 @@
     PF.hd.close();
     T.ok(T.title("project") + " " + (prev ? "updated." : "added.") + (d.tasks.length ? " " + T.plural(d.tasks.length, T.title("task").toLowerCase()) + " created." : ""));
   });
-  T.act("pj-add", () => projectPanel(null));
-  T.act("pj-edit", (el) => projectPanel(T.project(el.getAttribute("data-id"))));
-  T.act("pj-arch", (el) => {
+  T.act("adm-pj-add", () => projectPanel(null));
+  T.act("adm-pj-edit", (el) => projectPanel(T.project(el.getAttribute("data-id"))));
+  T.act("adm-pj-arch", (el) => {
     const p = T.project(el.getAttribute("data-id"));
     if (!can("projects.edit", p.id)) return;
     T.commit(() => (p.archived = !p.archived));
     T.audit(p.archived ? "Project archived" : "Project unarchived", "Project", p.name);
     T.ok(p.name + (p.archived ? " archived. It is hidden from timesheets." : " restored."));
   });
-  T.act("pj-toggle", (el) => {
+  T.act("adm-pj-toggle", (el) => {
     const p = T.project(el.getAttribute("data-id"));
     if (!can("projects.edit", p.id)) return;
     T.commit(() => (p.status = p.status === "Active" ? "Disabled" : "Active"));
@@ -619,8 +619,8 @@
     T.ok(T.plural(ok.length, T.title("project").toLowerCase()) + " deleted.");
     T.render();
   };
-  T.act("pj-del", async (el) => delProjects([el.getAttribute("data-id")]));
-  T.act("pj-del-bulk", () => delProjects(U.gridSelected("projects")));
+  T.act("adm-pj-del", async (el) => delProjects([el.getAttribute("data-id")]));
+  T.act("adm-pj-del-bulk", () => delProjects(U.gridSelected("projects")));
   const projectBulk = (update) => {
     if (!can("projects.edit")) return;
     T.bulk({
@@ -670,8 +670,8 @@
         }),
     });
   };
-  T.act("pj-bulk", () => projectBulk(false));
-  T.act("pj-bulk-upd", () => projectBulk(true));
+  T.act("adm-pj-bulk", () => projectBulk(false));
+  T.act("adm-pj-bulk-upd", () => projectBulk(true));
 
   /* ================= Tasks ================= */
   const taskTracked = (() => {
@@ -714,10 +714,10 @@
               { k: "s", label: "Status", get: (t) => t.status, html: (t) => T.status(t.status) },
             ];
       const bulkBtn = (label, act) => (T.has("bulk") ? U.btn(label, act, { sec: true }) : U.btn(label, "upgrade", { sec: true, a: { "data-f": "bulk" } }));
-      return h`<div class="t-page">${head(T.titleP("task"), "Administration > " + T.titleP("task"), h`${edit ? U.btn("Add", "tk-add", { primary: true, icon: "plus" }) : ""}${edit ? bulkBtn("Add Bulk", "tk-bulk") : ""}${edit ? U.btn("Reopen", "tk-reopen", { sec: true, icon: "undo" }) : ""}${edit ? bulkBtn("Bulk Move", "tk-move") : ""}${edit ? U.btn("Delete", "tk-del-bulk", { sec: true, icon: "trash" }) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "tasks-" + st.tab, "data-file": "Tasks" })}${archBtn(st, "tasks")}`)}${U.tabs([{ id: "tasks", label: T.titleP("task") }, { id: "global", label: "Global Task" }], st.tab, "tk-tab")}${U.grid({ id: "tasks-" + st.tab, cols, rows, rowId: (t) => t.id, sel: edit, actions: (t) => (P.can(uid(), "tasks.edit", t.projectId || undefined) ? h`${U.ib("edit", "Edit " + t.name, "tk-edit", { "data-id": t.id })}${U.ib("archive", (t.archived ? "Unarchive " : "Archive ") + t.name, "tk-arch", { "data-id": t.id })}${U.ib("trash", "Delete " + t.name, "tk-del", { "data-id": t.id }, "danger")}` : ""), empty: "No Data Available" })}</div>`;
+      return h`<div class="t-page">${head(T.titleP("task"), "Administration > " + T.titleP("task"), h`${edit ? U.btn("Add", "adm-tk-add", { primary: true, icon: "plus" }) : ""}${edit ? bulkBtn("Add Bulk", "adm-tk-bulk") : ""}${edit ? U.btn("Reopen", "adm-tk-reopen", { sec: true, icon: "undo" }) : ""}${edit ? bulkBtn("Bulk Move", "adm-tk-move") : ""}${edit ? U.btn("Delete", "adm-tk-del-bulk", { sec: true, icon: "trash" }) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "tasks-" + st.tab, "data-file": "Tasks" })}${archBtn(st, "tasks")}`)}${U.tabs([{ id: "tasks", label: T.titleP("task") }, { id: "global", label: "Global Task" }], st.tab, "adm-tk-tab")}${U.grid({ id: "tasks-" + st.tab, cols, rows, rowId: (t) => t.id, sel: edit, actions: (t) => (P.can(uid(), "tasks.edit", t.projectId || undefined) ? h`${U.ib("edit", "Edit " + t.name, "adm-tk-edit", { "data-id": t.id })}${U.ib("archive", (t.archived ? "Unarchive " : "Archive ") + t.name, "adm-tk-arch", { "data-id": t.id })}${U.ib("trash", "Delete " + t.name, "adm-tk-del", { "data-id": t.id }, "danger")}` : ""), empty: "No Data Available" })}</div>`;
     },
   });
-  T.act("tk-tab", (el) => {
+  T.act("adm-tk-tab", (el) => {
     view.tasks.tab = el.getAttribute("data-id");
     T.render();
   });
@@ -736,13 +736,13 @@
     const team = d.projectId && T.project(d.projectId) ? T.project(d.projectId).team.map((m) => T.user(m.userId)).filter(Boolean) : T.activeUsers();
     const g = d.global;
     return (
-      (g ? "" : '<div class="t-cols t-cols-2">' + U.fld("Select " + T.title("client"), U.combo("clientId", clientItems(), d.clientId, { ph: "Select " + T.title("client"), a: { "data-change": "tf-client" } }), { req: true, err: "clientId" }).s + U.fld(T.title("project") + " Name", U.combo("projectId", projects.map((p) => ({ id: p.id, label: p.name })), d.projectId, { ph: "Select " + T.title("project"), a: { "data-change": "tf-proj" } }), { req: true, err: "projectId" }).s + "</div>") +
+      (g ? "" : '<div class="t-cols t-cols-2">' + U.fld("Select " + T.title("client"), U.combo("clientId", clientItems(), d.clientId, { ph: "Select " + T.title("client"), a: { "data-change": "adm-tf-client" } }), { req: true, err: "clientId" }).s + U.fld(T.title("project") + " Name", U.combo("projectId", projects.map((p) => ({ id: p.id, label: p.name })), d.projectId, { ph: "Select " + T.title("project"), a: { "data-change": "adm-tf-proj" } }), { req: true, err: "projectId" }).s + "</div>") +
       '<div class="t-cols t-cols-2">' + (S().settings.features.fields.taskId ? U.fld(T.title("task") + " ID", U.in("code", d.code, { maxlength: 20 }), { err: "code" }).s : "") + U.fld(T.title("task") + " Name", U.in("name", d.name, { maxlength: 80 }), { req: true, err: "name" }).s + U.fld(T.title("task") + " Status", U.sel("status", ["Open", "Ongoing", "Closed"], d.status)).s + U.fld(T.title("task") + " Start Date", U.date("start", d.start), { req: true, err: "start" }).s + U.fld(T.title("task") + " End Date", U.date("end", d.end), { req: S().settings.features.customization.taskDatesMandatory, err: "end" }).s + U.fld("Allocated " + T.title("task") + " Hours", U.in("allocated", d.allocated ? T.hm(d.allocated, true) : "", { ph: "hh:mm" }), { err: "allocated" }).s + "</div>" +
-      U.fld("Assign " + T.title("task") + " To", T.raw('<div class="t-radios">' + U.radio("amode", "people", TF.mode === "people", "People", { a: { "data-change": "tf-mode" } }).s + U.radio("amode", "dept", TF.mode === "dept", "Departments", { a: { "data-change": "tf-mode" } }).s + "</div>" + (TF.mode === "people" ? U.multi("assignees", userItems(team), d.assignees, { ph: "Everyone on the project" }).s : U.multi("departments", S().departments.map((x) => ({ id: x.name, label: x.name })), d.departments || [], { ph: "Select departments" }).s)), { req: true, err: "assignees", hint: TF.mode === "dept" ? "Everyone in the selected departments can log time to this task." : "Leave empty to allow everyone on the project." }).s +
+      U.fld("Assign " + T.title("task") + " To", T.raw('<div class="t-radios">' + U.radio("amode", "people", TF.mode === "people", "People", { a: { "data-change": "adm-tf-mode" } }).s + U.radio("amode", "dept", TF.mode === "dept", "Departments", { a: { "data-change": "adm-tf-mode" } }).s + "</div>" + (TF.mode === "people" ? U.multi("assignees", userItems(team), d.assignees, { ph: "Everyone on the project" }).s : U.multi("departments", S().departments.map((x) => ({ id: x.name, label: x.name })), d.departments || [], { ph: "Select departments" }).s)), { req: true, err: "assignees", hint: TF.mode === "dept" ? "Everyone in the selected departments can log time to this task." : "Leave empty to allow everyone on the project." }).s +
       U.fld("Memo", U.ta("memo", d.memo, { rows: 2 })).s + U.fld("Remark", U.in("remark", d.remark)).s +
       '<div class="t-spec t-spec-tog"><div class="t-spec-l"><span>Billable</span></div><div class="t-spec-c">' + U.tog("billable", !!d.billable, { feature: "billable" }).s + '</div></div><div class="t-spec t-spec-tog"><div class="t-spec-l"><span>Disallow Exceeding Allocated Task Hours</span><small>Blocks time entry beyond the allocation.</small></div><div class="t-spec-c">' + U.tog("disallowExceed", !!d.disallowExceed).s + "</div></div>" +
       T.cf.inputs("Tasks", d.custom) +
-      '<div class="t-pnl-foot"><span class="t-sp"></span>' + U.btn("Cancel", "tf-cancel", { sec: true }).s + U.btn("Save", "tf-save", { primary: true }).s + "</div>"
+      '<div class="t-pnl-foot"><span class="t-sp"></span>' + U.btn("Cancel", "adm-tf-cancel", { sec: true }).s + U.btn("Save", "adm-tf-save", { primary: true }).s + "</div>"
     );
   };
   const tfRead = () => {
@@ -758,12 +758,12 @@
     if ("departments" in v) d.departments = U.csvVal(v.departments);
     return v;
   };
-  T.act("tf-client", () => {
+  T.act("adm-tf-client", () => {
     tfRead();
     TF.d.projectId = "";
     TF.hd.body.innerHTML = tfView();
   });
-  T.act("tf-proj", () => {
+  T.act("adm-tf-proj", () => {
     tfRead();
     const p = T.project(TF.d.projectId);
     if (p) {
@@ -772,13 +772,13 @@
     }
     TF.hd.body.innerHTML = tfView();
   });
-  T.act("tf-mode", (el) => {
+  T.act("adm-tf-mode", (el) => {
     tfRead();
     TF.mode = el.value;
     TF.hd.body.innerHTML = tfView();
   });
-  T.act("tf-cancel", () => TF.hd.close());
-  T.act("tf-save", () => {
+  T.act("adm-tf-cancel", () => TF.hd.close());
+  T.act("adm-tf-save", () => {
     const v = tfRead();
     const d = TF.d;
     const errs = {};
@@ -817,9 +817,9 @@
     TF.hd.close();
     T.ok(T.title("task") + (TF.id ? " updated." : " added."));
   });
-  T.act("tk-add", () => taskPanel(null));
-  T.act("tk-edit", (el) => taskPanel(T.task(el.getAttribute("data-id"))));
-  T.act("tk-arch", (el) => {
+  T.act("adm-tk-add", () => taskPanel(null));
+  T.act("adm-tk-edit", (el) => taskPanel(T.task(el.getAttribute("data-id"))));
+  T.act("adm-tk-arch", (el) => {
     const t = T.task(el.getAttribute("data-id"));
     T.commit(() => (t.archived = !t.archived));
     T.ok(t.name + (t.archived ? " archived." : " restored."));
@@ -841,9 +841,9 @@
     T.ok(T.plural(ok.length, T.title("task").toLowerCase()) + " deleted.");
     T.render();
   };
-  T.act("tk-del", async (el) => delTasks([el.getAttribute("data-id")]));
-  T.act("tk-del-bulk", () => delTasks(sel()));
-  T.act("tk-reopen", () => {
+  T.act("adm-tk-del", async (el) => delTasks([el.getAttribute("data-id")]));
+  T.act("adm-tk-del-bulk", () => delTasks(sel()));
+  T.act("adm-tk-reopen", () => {
     if (!can("tasks.edit")) return;
     const ids = sel().filter((id) => (T.task(id) || {}).status === "Closed");
     if (!ids.length) return T.err("Select at least one Closed " + T.title("task").toLowerCase() + " to reopen.");
@@ -852,7 +852,7 @@
     U.gridState("tasks-" + view.tasks.tab).sel = {};
     T.ok(T.plural(ids.length, T.title("task").toLowerCase()) + " reopened.");
   });
-  T.act("tk-move", () => {
+  T.act("adm-tk-move", () => {
     if (!can("tasks.edit")) return;
     const ids = sel();
     if (!ids.length) return T.err("Select the " + T.titleP("task").toLowerCase() + " to move first.");
@@ -888,7 +888,7 @@
       ],
     });
   });
-  T.act("tk-bulk", () => {
+  T.act("adm-tk-bulk", () => {
     if (!can("tasks.edit")) return;
     T.bulk({
       title: "Add Bulk " + T.titleP("task"),
@@ -940,7 +940,7 @@
         { k: "as", label: "Assigned To", get: (a) => (a.assignees === "all" || !a.assignees.length ? "All users" : a.assignees.map(T.uname).join(", ")) },
         { k: "s", label: "Status", get: (a) => a.status, html: (a) => T.status(a.status) },
       ];
-      return h`<div class="t-page">${head(T.titleP("activity"), "Administration > " + T.titleP("activity"), h`${edit ? U.btn("Add", "ac-add", { primary: true, icon: "plus" }) : ""}${edit ? U.btn("Add Bulk", "ac-bulk", { sec: true }) : ""}${edit ? U.btn("Delete", "ac-del-bulk", { sec: true, icon: "trash" }) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "activities", "data-file": "Activities" })}`)}${U.grid({ id: "activities", cols, rows, rowId: (a) => a.id, sel: edit, actions: (a) => (edit ? h`${U.ib("edit", "Edit " + a.name, "ac-edit", { "data-id": a.id })}${U.ib("pause", (a.status === "Active" ? "Disable " : "Enable ") + a.name, "ac-toggle", { "data-id": a.id })}${U.ib("trash", "Delete " + a.name, "ac-del", { "data-id": a.id }, "danger")}` : ""), empty: "No Data Available" })}</div>`;
+      return h`<div class="t-page">${head(T.titleP("activity"), "Administration > " + T.titleP("activity"), h`${edit ? U.btn("Add", "adm-ac-add", { primary: true, icon: "plus" }) : ""}${edit ? U.btn("Add Bulk", "adm-ac-bulk", { sec: true }) : ""}${edit ? U.btn("Delete", "adm-ac-del-bulk", { sec: true, icon: "trash" }) : ""}${U.ib("download", "Export to Excel", "grid-export", { "data-grid": "activities", "data-file": "Activities" })}`)}${U.grid({ id: "activities", cols, rows, rowId: (a) => a.id, sel: edit, actions: (a) => (edit ? h`${U.ib("edit", "Edit " + a.name, "adm-ac-edit", { "data-id": a.id })}${U.ib("pause", (a.status === "Active" ? "Disable " : "Enable ") + a.name, "adm-ac-toggle", { "data-id": a.id })}${U.ib("trash", "Delete " + a.name, "adm-ac-del", { "data-id": a.id }, "danger")}` : ""), empty: "No Data Available" })}</div>`;
     },
   });
   const AF = { id: null, d: {}, hd: null };
@@ -948,12 +948,12 @@
     const d = AF.d;
     const tasks = S().tasks.filter((t) => (d.type === "Global Task Specific" ? t.global : !t.global) && !t.archived);
     return (
-      '<div class="t-cols t-cols-2">' + U.fld(T.title("activity"), U.in("name", d.name, { maxlength: 60 }), { req: true, err: "name" }).s + U.fld("Type", U.sel("type", ACT_TYPES, d.type, { a: { "data-change": "af-type" } })).s + "</div>" +
+      '<div class="t-cols t-cols-2">' + U.fld(T.title("activity"), U.in("name", d.name, { maxlength: 60 }), { req: true, err: "name" }).s + U.fld("Type", U.sel("type", ACT_TYPES, d.type, { a: { "data-change": "adm-af-type" } })).s + "</div>" +
       (d.type === "Project Specific" ? U.fld(T.title("project"), U.combo("projectId", U.projectItems(S().projects.filter((p) => !p.archived)), d.projectId, { ph: "Select " + T.title("project") }), { req: true, err: "projectId" }).s : "") +
       (d.type.indexOf("Task") !== -1 ? U.fld(d.type === "Global Task Specific" ? "Global Task" : T.title("task"), U.combo("taskId", tasks.map((t) => ({ id: t.id, label: t.name, sub: t.global ? "Global" : (T.project(t.projectId) || {}).name })), d.taskId, { ph: "Select " + T.title("task") }), { req: true, err: "taskId" }).s : "") +
       U.fld("Activity Allocated Hours", U.in("allocated", d.allocated ? T.hm(d.allocated, true) : "", { ph: "hh:mm, for example 80:00" }), { err: "allocated" }).s +
       U.fld("Assign Activity to", T.raw((d.assignees === "all" ? U.note("All User are selected", "info").s : "") + U.multi("assignees", userItems(), d.assignees === "all" ? [] : d.assignees, { ph: "All users" }).s), { hint: "Leave empty to assign the activity to all users." }).s +
-      '<div class="t-pnl-foot"><span class="t-sp"></span>' + U.btn("Cancel", "af-cancel", { sec: true }).s + (AF.id ? "" : U.btn("Save and Add More", "af-more", { sec: true }).s) + U.btn("Save", "af-save", { primary: true }).s + "</div>"
+      '<div class="t-pnl-foot"><span class="t-sp"></span>' + U.btn("Cancel", "adm-af-cancel", { sec: true }).s + (AF.id ? "" : U.btn("Save and Add More", "adm-af-more", { sec: true }).s) + U.btn("Save", "adm-af-save", { primary: true }).s + "</div>"
     );
   };
   const afOpen = (a) => {
@@ -973,12 +973,12 @@
     d.assignees = U.csvVal(v.assignees).length ? U.csvVal(v.assignees) : "all";
     return v;
   };
-  T.act("af-type", () => {
+  T.act("adm-af-type", () => {
     afRead();
     AF.d.taskId = "";
     AF.hd.body.innerHTML = afView();
   });
-  T.act("af-cancel", () => AF.hd.close());
+  T.act("adm-af-cancel", () => AF.hd.close());
   const afSave = (more) => {
     afRead();
     const d = AF.d;
@@ -998,11 +998,11 @@
       AF.hd.body.innerHTML = afView();
     } else AF.hd.close();
   };
-  T.act("af-save", () => afSave(false));
-  T.act("af-more", () => afSave(true));
-  T.act("ac-add", () => afOpen(null));
-  T.act("ac-edit", (el) => afOpen(T.activity(el.getAttribute("data-id"))));
-  T.act("ac-toggle", (el) => {
+  T.act("adm-af-save", () => afSave(false));
+  T.act("adm-af-more", () => afSave(true));
+  T.act("adm-ac-add", () => afOpen(null));
+  T.act("adm-ac-edit", (el) => afOpen(T.activity(el.getAttribute("data-id"))));
+  T.act("adm-ac-toggle", (el) => {
     if (!can("activities.edit")) return;
     const a = T.activity(el.getAttribute("data-id"));
     T.commit(() => (a.status = a.status === "Active" ? "Disabled" : "Active"));
@@ -1026,9 +1026,9 @@
     T.ok(T.plural(ok.length, T.title("activity").toLowerCase()) + " deleted.");
     T.render();
   };
-  T.act("ac-del", async (el) => delActivities([el.getAttribute("data-id")]));
-  T.act("ac-del-bulk", () => delActivities(U.gridSelected("activities")));
-  T.act("ac-bulk", () => {
+  T.act("adm-ac-del", async (el) => delActivities([el.getAttribute("data-id")]));
+  T.act("adm-ac-del-bulk", () => delActivities(U.gridSelected("activities")));
+  T.act("adm-ac-bulk", () => {
     if (!can("activities.edit")) return;
     T.bulk({
       title: "Add Bulk " + T.titleP("activity"),
