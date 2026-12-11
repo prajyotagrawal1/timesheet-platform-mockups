@@ -29,10 +29,23 @@
         var r = u.rep;
         r.applied.from = r.draft.from = rng.from;
         r.applied.to = r.draft.to = rng.to;
-        r.sel = [];
+        r.sel = {};
       });
     }
     return u.rep;
+  };
+  /** Load a shared report's saved range, filters, grouping and rounding; it renders with the creator's permissions. */
+  R.enterShared = function (sh) {
+    var r = R.state();
+    var base = sh.snap ? TS.clone(sh.snap) : Object.assign(E.defaultFilter(), TS.clone(sh.filters || {}));
+    if (sh.range) { base.from = sh.range.from; base.to = sh.range.to; }
+    r.sharedViewer = sh.createdBy;
+    r.range.from = base.from; r.range.to = base.to; r.range.preset = (sh.range && sh.range.preset) || "custom";
+    r.applied = base; r.draft = TS.clone(base);
+    if (sh.groupBy && sh.groupBy.length) r.group = sh.groupBy.concat(["", "", ""]).slice(0, 3);
+    if (sh.rounding) r.rounding = TS.clone(sh.rounding);
+    if (sh.weeklyBy) r.weeklyBy = sh.weeklyBy;
+    r.sel = {}; r.dpage = 1;
   };
   R.viewer = function () {
     var r = R.state();
@@ -171,7 +184,7 @@
       f.from = r.range.from;
       f.to = r.range.to;
       r.applied = f;
-      r.sel = [];
+      r.sel = {};
       CK.refresh();
     }, 350);
     CK.refresh();

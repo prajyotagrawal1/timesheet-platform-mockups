@@ -623,4 +623,11 @@
       return true;
     });
   };
+  /** Scheduled hours on a date for a user (optionally limited to one project), skipping holidays. */
+  C.assignedHours = function (userId, date, viewer, projectId) {
+    if (C.holidayOn(userId, date)) return 0;
+    return C.assignmentsOn(userId, date, viewer).reduce(function (sum, a) {
+      return !projectId || a.projectId === projectId ? sum + (a.hoursPerDay || 0) : sum;
+    }, 0);
+  };
 })();
